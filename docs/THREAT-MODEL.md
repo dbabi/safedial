@@ -18,7 +18,7 @@ The goal is that the program never connects to an internal address, a cloud meta
 | Internal address by literal | `http://[::1]/`, `http://0x7f000001/` | literals are checked without a lookup; other spellings go to the resolver, and its answer is checked | `TestLiteralCorpus`, `TestIPv4Spellings` |
 | Cloud metadata | `169.254.169.254`, `fd00:ec2::254`, Azure `168.63.129.16`, Alibaba `100.100.100.200` | a named metadata list is checked first | corpus |
 | DNS rebinding | the first answer is public, the second `169.254.169.254` | one lookup per dial; the connection goes to the checked IP literal | `TestRebinding` |
-| Mixed answers | `8.8.8.8` and `127.0.0.1` for one name | one bad answer refuses the name | `TestDNSCorpus` |
+| Mixed answers | `8.8.8.8` and `127.0.0.1` for one name | one bad answer refuses the name | `TestDNSCorpus`, `FuzzResolve` |
 | IPv4-mapped IPv6 | `::ffff:127.0.0.1` | always refused | corpus, `FuzzCheck` |
 | NAT64 wrapping | `64:ff9b::a9fe:a9fe`, the metadata service through DNS64 | the IPv4 address inside is checked, under configured and discovered prefixes too | corpus, `TestNAT64Prefixes`, `FuzzCheck` |
 | 6to4 and Teredo wrapping | `2002:a9fe:a9fe::1`, `2001::/32` | 6to4 is unwrapped and checked; Teredo is refused | corpus, `FuzzCheck` |

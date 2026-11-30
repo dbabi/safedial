@@ -90,8 +90,8 @@ func FuzzCheck(f *testing.F) {
 }
 
 // FuzzResolve feeds arbitrary host strings and resolver answers to Resolve, which must never panic. One answer that
-// fails Check or is an own address refuses the name, with a *RefusedError for the first such answer; otherwise Resolve
-// returns every answer, in order, duplicates dropped.
+// fails Check, or is or wraps an own address, refuses the name, with a *RefusedError for the first such answer;
+// otherwise Resolve returns every answer, in order, duplicates dropped.
 func FuzzResolve(f *testing.F) {
 	f.Add("example.com", []byte{8, 8, 8, 8}, []byte{127, 0, 0, 1})
 	f.Add("[::1]", []byte{}, []byte{})

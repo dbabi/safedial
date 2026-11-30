@@ -126,3 +126,17 @@ Each entry: what was decided, and why. Newest last.
     `/etc/nsswitch.conf` are `files dns` and that nscd isn't running. Only a local run with the variable set may send
     queries, and they carry only the test's spellings. Each lookup has its own 2 s context deadline: `Resolve` never
     reads `Budget`, so the `Budget` the test set limited nothing.
+
+25. **The fuzz targets check the corpus on every push, and their nightly corpus is committed** (#33). `go test` runs
+    each fuzz target on its seeds, so the seeds are what every push checks. `FuzzCheck` takes every corpus address as
+    a seed, so its wrapping checks, which `TestCheckCorpus` lacks, cover each IPv4 case. `FuzzResolve` holds
+    `Resolve` to its doc comment. An answer that fails `Check`, is an own address, or wraps one through NAT64 or 6to4
+    must refuse the name, with a `*RefusedError` for the first such answer. Otherwise `Resolve` returns every answer, in
+    order, without duplicates. Before, it checked only what `Resolve` returned, so a `Resolve` that skipped a bad answer
+    instead of refusing the name passed, and so did one that skipped the own-address check of a wrapped address. Its
+    seeds pair `8.8.8.8` with an address in the own prefix, and with NAT64 and 6to4 of an own address: no input in the
+    nightly corpus fails when that inner check is dropped. The nightly jobs keep their corpus in the Actions cache,
+    which drops an entry unused for 7 days, and GitHub turns a public repository's schedules off after 60 days without
+    activity. GitHub's API can't download a cache entry, so each job also uploads its corpus as an artifact. The
+    cache's corpus is committed in each package's `testdata/fuzz/<target>/`, where `go test` runs it as seeds too. The
+    committed copy is a snapshot; `fuzz.yml` says how to refresh it from a later run.

@@ -25,6 +25,7 @@ The `allowed` cases check that it does not refuse too much: NAT64 and 6to4 of pu
 - `TestCheckCorpus` runs every case through `Check`.
 - `TestDNSCorpus` serves every case from the in-process DNS server, alone and next to a good answer, and dials it.
 - `TestLiteralCorpus` dials every refused case as an IP literal.
+- `FuzzCheck` takes every case's address as a seed, so each `go test` checks its properties on all of them. For an IPv4 case, it also checks the case's NAT64, 6to4 and mapped forms.
 
 ## Other libraries
 

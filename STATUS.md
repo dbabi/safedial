@@ -14,7 +14,9 @@ What works (each backed by a file in `results/`):
 - By default no test sends a packet off the machine. One CI step opts in and runs the IPv4-spelling test through
   glibc's resolver, in a network namespace with only loopback (DECISIONS 23; the CI result is in Testing and Gates,
   and `results/` predates it until #31).
-- Fuzz targets: `FuzzCheck`, `FuzzResolve`, `FuzzParseQuery`, 60 s each, clean (`results/fuzz.txt`).
+- Fuzz targets: `FuzzCheck`, `FuzzResolve`, `FuzzParseQuery`, 60 s each, clean (`results/fuzz.txt`). Every push runs
+  their seeds: each corpus address for `FuzzCheck`, and the nightly corpus, committed in each package's
+  `testdata/fuzz/` (DECISIONS 25). `FuzzResolve` requires one bad answer, own addresses included, to refuse the name.
 - Benchmarks and examples (`results/bench.txt`, `results/bench-summary.txt`, `example_test.go`).
 - README threat table and prior-art comparison, with a measured run against code.dny.dev/ssrf
   (`results/compare-ssrf.txt`).
@@ -25,7 +27,7 @@ Regenerate everything: `hack/results.sh 60s` (about 6 minutes).
 ## Next
 
 1. Corpus runners for more SSRF libraries (#4).
-2. Milestone 6: CI on more platforms and Go versions, and Linux evidence (#30 to #34, #37).
+2. Milestone 6: CI on more platforms and Go versions, and Linux evidence (#30 to #32, #34, #37).
 3. Optional `CachedInterfacePrefixes(ttl)` if a caller needs fewer allocations per dial (#35).
 4. An independent review of the address lists (#27).
 
