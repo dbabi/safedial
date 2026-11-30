@@ -1,0 +1,8 @@
+safedial
+Copyright 2026 the safedial author
+
+Parts of this package come from agentbox (https://github.com/dbabi/agentbox, Apache-2.0, same author):
+- embedded4 (check.go) and the IPv4 reading of 6to4 addresses: internal/rootd/resolve/check.go
+- InterfacePrefixes (own.go) and the own-address and own-prefix checks: internal/rootd/resolve/check.go
+- DiscoverNAT64 (nat64.go): internal/rootd/resolve/nat64.go
+- the dial loop (dial.go: one budget, an even share per address): internal/dial/dial.go

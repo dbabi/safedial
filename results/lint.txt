@@ -1,0 +1,6 @@
+$ lint
+# 2026-11-30T01:42:02Z, Darwin arm64, go version go1.26.11 darwin/arm64
+
+gofmt: clean
+go vet: clean
+shellcheck: clean

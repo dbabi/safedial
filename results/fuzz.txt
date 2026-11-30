@@ -1,0 +1,78 @@
+$ sh -c go test -run '^$' -fuzz '^FuzzCheck$' -fuzztime 60s . && go test -run '^$' -fuzz '^FuzzResolve$' -fuzztime 60s . && go test -run '^$' -fuzz '^FuzzParseQuery$' -fuzztime 60s ./internal/dnstest
+# 2026-11-30T01:42:10Z, Darwin arm64, go version go1.26.11 darwin/arm64
+
+fuzz: elapsed: 0s, gathering baseline coverage: 0/30 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 30/30 completed, now fuzzing with 18 workers
+fuzz: elapsed: 3s, execs: 195427 (65140/sec), new interesting: 0 (total: 30)
+fuzz: elapsed: 6s, execs: 369733 (58088/sec), new interesting: 0 (total: 30)
+fuzz: elapsed: 9s, execs: 548348 (59535/sec), new interesting: 0 (total: 30)
+fuzz: elapsed: 12s, execs: 740527 (64079/sec), new interesting: 0 (total: 30)
+fuzz: elapsed: 15s, execs: 936996 (65489/sec), new interesting: 0 (total: 30)
+fuzz: elapsed: 18s, execs: 1067416 (43466/sec), new interesting: 0 (total: 30)
+fuzz: elapsed: 21s, execs: 1222934 (51849/sec), new interesting: 0 (total: 30)
+fuzz: elapsed: 24s, execs: 1448197 (75086/sec), new interesting: 0 (total: 30)
+fuzz: elapsed: 27s, execs: 1631538 (61115/sec), new interesting: 0 (total: 30)
+fuzz: elapsed: 30s, execs: 1813130 (60511/sec), new interesting: 0 (total: 30)
+fuzz: elapsed: 33s, execs: 1981514 (56139/sec), new interesting: 0 (total: 30)
+fuzz: elapsed: 36s, execs: 2173665 (64037/sec), new interesting: 0 (total: 30)
+fuzz: elapsed: 39s, execs: 2319531 (48634/sec), new interesting: 0 (total: 30)
+fuzz: elapsed: 42s, execs: 2541145 (73878/sec), new interesting: 0 (total: 30)
+fuzz: elapsed: 45s, execs: 2753548 (70799/sec), new interesting: 0 (total: 30)
+fuzz: elapsed: 48s, execs: 2982670 (76362/sec), new interesting: 0 (total: 30)
+fuzz: elapsed: 51s, execs: 3153749 (57026/sec), new interesting: 0 (total: 30)
+fuzz: elapsed: 54s, execs: 3346229 (64157/sec), new interesting: 0 (total: 30)
+fuzz: elapsed: 57s, execs: 3723025 (125606/sec), new interesting: 0 (total: 30)
+fuzz: elapsed: 1m0s, execs: 4110210 (129087/sec), new interesting: 0 (total: 30)
+fuzz: elapsed: 1m0s, execs: 4110210 (0/sec), new interesting: 0 (total: 30)
+PASS
+ok  	github.com/dbabi/safedial	60.720s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/134 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 134/134 completed, now fuzzing with 18 workers
+fuzz: elapsed: 3s, execs: 353106 (117693/sec), new interesting: 2 (total: 136)
+fuzz: elapsed: 6s, execs: 765190 (137363/sec), new interesting: 2 (total: 136)
+fuzz: elapsed: 9s, execs: 1212713 (149133/sec), new interesting: 2 (total: 136)
+fuzz: elapsed: 12s, execs: 1652713 (146701/sec), new interesting: 2 (total: 136)
+fuzz: elapsed: 15s, execs: 2133352 (160180/sec), new interesting: 2 (total: 136)
+fuzz: elapsed: 18s, execs: 2429992 (98876/sec), new interesting: 2 (total: 136)
+fuzz: elapsed: 21s, execs: 2824605 (131559/sec), new interesting: 2 (total: 136)
+fuzz: elapsed: 24s, execs: 3189736 (121734/sec), new interesting: 2 (total: 136)
+fuzz: elapsed: 27s, execs: 3552464 (120908/sec), new interesting: 2 (total: 136)
+fuzz: elapsed: 30s, execs: 3888067 (111837/sec), new interesting: 2 (total: 136)
+fuzz: elapsed: 33s, execs: 4213622 (108547/sec), new interesting: 2 (total: 136)
+fuzz: elapsed: 36s, execs: 4536394 (107542/sec), new interesting: 2 (total: 136)
+fuzz: elapsed: 39s, execs: 4825915 (96543/sec), new interesting: 2 (total: 136)
+fuzz: elapsed: 42s, execs: 5062161 (78728/sec), new interesting: 2 (total: 136)
+fuzz: elapsed: 45s, execs: 5288693 (75530/sec), new interesting: 2 (total: 136)
+fuzz: elapsed: 48s, execs: 5612298 (107869/sec), new interesting: 2 (total: 136)
+fuzz: elapsed: 51s, execs: 5961092 (116269/sec), new interesting: 2 (total: 136)
+fuzz: elapsed: 54s, execs: 6332892 (123939/sec), new interesting: 2 (total: 136)
+fuzz: elapsed: 57s, execs: 6600002 (89034/sec), new interesting: 2 (total: 136)
+fuzz: elapsed: 1m0s, execs: 6936148 (112051/sec), new interesting: 2 (total: 136)
+fuzz: elapsed: 1m0s, execs: 6936148 (0/sec), new interesting: 2 (total: 136)
+PASS
+ok  	github.com/dbabi/safedial	60.466s
+fuzz: elapsed: 0s, gathering baseline coverage: 0/112 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 112/112 completed, now fuzzing with 18 workers
+fuzz: elapsed: 3s, execs: 1211493 (403827/sec), new interesting: 0 (total: 112)
+fuzz: elapsed: 6s, execs: 2472894 (420472/sec), new interesting: 0 (total: 112)
+fuzz: elapsed: 9s, execs: 3786185 (437735/sec), new interesting: 1 (total: 113)
+fuzz: elapsed: 12s, execs: 5357470 (523772/sec), new interesting: 1 (total: 113)
+fuzz: elapsed: 15s, execs: 6312201 (318231/sec), new interesting: 1 (total: 113)
+fuzz: elapsed: 18s, execs: 7981287 (556393/sec), new interesting: 1 (total: 113)
+fuzz: elapsed: 21s, execs: 9093863 (370842/sec), new interesting: 1 (total: 113)
+fuzz: elapsed: 24s, execs: 10339985 (415372/sec), new interesting: 2 (total: 114)
+fuzz: elapsed: 27s, execs: 11808673 (489564/sec), new interesting: 3 (total: 115)
+fuzz: elapsed: 30s, execs: 12943206 (378176/sec), new interesting: 4 (total: 116)
+fuzz: elapsed: 33s, execs: 14350678 (469033/sec), new interesting: 4 (total: 116)
+fuzz: elapsed: 36s, execs: 15896710 (515498/sec), new interesting: 4 (total: 116)
+fuzz: elapsed: 39s, execs: 17320634 (474640/sec), new interesting: 4 (total: 116)
+fuzz: elapsed: 42s, execs: 18773823 (484258/sec), new interesting: 4 (total: 116)
+fuzz: elapsed: 45s, execs: 20025240 (417205/sec), new interesting: 4 (total: 116)
+fuzz: elapsed: 48s, execs: 21778052 (584256/sec), new interesting: 4 (total: 116)
+fuzz: elapsed: 51s, execs: 22913124 (378410/sec), new interesting: 4 (total: 116)
+fuzz: elapsed: 54s, execs: 24242012 (442970/sec), new interesting: 5 (total: 117)
+fuzz: elapsed: 57s, execs: 25322002 (359895/sec), new interesting: 5 (total: 117)
+fuzz: elapsed: 1m0s, execs: 26415644 (364665/sec), new interesting: 5 (total: 117)
+fuzz: elapsed: 1m0s, execs: 26415644 (0/sec), new interesting: 5 (total: 117)
+PASS
+ok  	github.com/dbabi/safedial/internal/dnstest	60.457s

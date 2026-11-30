@@ -1,0 +1,4 @@
+/safedial-*
+*.test
+*.out
+/BRIEF.md

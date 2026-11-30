@@ -1,0 +1,80 @@
+$ sh -c go test -run '^$' -bench 'Check|InterfacePrefixes|Resolve' -benchmem -count 5 . && go test -run '^$' -bench 'Dial|HTTPGet' -benchtime 2000x -benchmem -count 5 .
+# 2026-11-30T01:45:15Z, Darwin arm64, go version go1.26.11 darwin/arm64
+
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8-18        	16006046	       105.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/8.8.8.8-18        	15063438	        88.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/8.8.8.8-18        	14713838	        88.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/8.8.8.8-18        	15540426	        88.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/8.8.8.8-18        	15492174	        85.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1-18    	12213908	        90.64 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/192.168.1.1-18    	17124336	        72.02 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/192.168.1.1-18    	15945943	        78.26 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/192.168.1.1-18    	15590312	        74.96 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/192.168.1.1-18    	16772679	        74.69 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111-18         	16973955	        72.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/2606:4700:4700::1111-18         	13387203	        78.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/2606:4700:4700::1111-18         	14407242	        82.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/2606:4700:4700::1111-18         	15987866	        77.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/2606:4700:4700::1111-18         	15960842	        76.96 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808-18             	 8474743	       143.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808-18             	 8854332	       150.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808-18             	 6874190	       156.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808-18             	 7743416	       206.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808-18             	 7947576	       153.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254-18                	26342674	        46.43 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/fd00:ec2::254-18                	28637083	        40.37 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/fd00:ec2::254-18                	29315095	        41.00 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/fd00:ec2::254-18                	33566160	        39.59 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/fd00:ec2::254-18                	28843500	        40.62 ns/op	      80 B/op	       1 allocs/op
+BenchmarkInterfacePrefixes-18                  	   77578	     19706 ns/op	   21272 B/op	     230 allocs/op
+BenchmarkInterfacePrefixes-18                  	   55150	     22395 ns/op	   21272 B/op	     230 allocs/op
+BenchmarkInterfacePrefixes-18                  	   63108	     17347 ns/op	   21272 B/op	     230 allocs/op
+BenchmarkInterfacePrefixes-18                  	   77144	     15260 ns/op	   21272 B/op	     230 allocs/op
+BenchmarkInterfacePrefixes-18                  	   78902	     16208 ns/op	   21272 B/op	     230 allocs/op
+BenchmarkResolve/net.Resolver-18               	    5056	    251966 ns/op	    9372 B/op	     126 allocs/op
+BenchmarkResolve/net.Resolver-18               	    3260	    346146 ns/op	    9335 B/op	     126 allocs/op
+BenchmarkResolve/net.Resolver-18               	    3801	    325543 ns/op	    9335 B/op	     126 allocs/op
+BenchmarkResolve/net.Resolver-18               	    2766	    424330 ns/op	    9333 B/op	     126 allocs/op
+BenchmarkResolve/net.Resolver-18               	    2732	    508785 ns/op	    9333 B/op	     126 allocs/op
+BenchmarkResolve/safedial-18                   	    3462	    532438 ns/op	   30700 B/op	     358 allocs/op
+BenchmarkResolve/safedial-18                   	    2040	    739858 ns/op	   30697 B/op	     358 allocs/op
+BenchmarkResolve/safedial-18                   	    1532	    738680 ns/op	   30704 B/op	     358 allocs/op
+BenchmarkResolve/safedial-18                   	    1963	    549779 ns/op	   30698 B/op	     358 allocs/op
+BenchmarkResolve/safedial-18                   	    2535	    492357 ns/op	   30705 B/op	     358 allocs/op
+BenchmarkResolve/safedial-no-own-18            	    2797	    486798 ns/op	    9428 B/op	     128 allocs/op
+BenchmarkResolve/safedial-no-own-18            	    2714	    444361 ns/op	    9430 B/op	     128 allocs/op
+BenchmarkResolve/safedial-no-own-18            	    2820	    410345 ns/op	    9429 B/op	     128 allocs/op
+BenchmarkResolve/safedial-no-own-18            	    2799	    534193 ns/op	    9430 B/op	     128 allocs/op
+BenchmarkResolve/safedial-no-own-18            	    2662	    590961 ns/op	    9430 B/op	     128 allocs/op
+PASS
+ok  	github.com/dbabi/safedial	58.231s
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkDial/net.Dialer-18         	    2000	    191360 ns/op	    2026 B/op	      35 allocs/op
+BenchmarkDial/net.Dialer-18         	    2000	    168046 ns/op	    2033 B/op	      35 allocs/op
+BenchmarkDial/net.Dialer-18         	    2000	    135561 ns/op	    2008 B/op	      35 allocs/op
+BenchmarkDial/net.Dialer-18         	    2000	    120727 ns/op	    2020 B/op	      36 allocs/op
+BenchmarkDial/net.Dialer-18         	    2000	    120092 ns/op	    2029 B/op	      36 allocs/op
+BenchmarkDial/safedial-18           	    2000	    143078 ns/op	   25104 B/op	     285 allocs/op
+BenchmarkDial/safedial-18           	    2000	    151953 ns/op	   25054 B/op	     285 allocs/op
+BenchmarkDial/safedial-18           	    2000	    159883 ns/op	   25032 B/op	     285 allocs/op
+BenchmarkDial/safedial-18           	    2000	    136351 ns/op	   25086 B/op	     285 allocs/op
+BenchmarkDial/safedial-18           	    2000	    124058 ns/op	   25104 B/op	     286 allocs/op
+BenchmarkHTTPGet/net/http-18        	    2000	    614317 ns/op	   25633 B/op	     213 allocs/op
+BenchmarkHTTPGet/net/http-18        	    2000	    577267 ns/op	   25457 B/op	     213 allocs/op
+BenchmarkHTTPGet/net/http-18        	    2000	    377963 ns/op	   25361 B/op	     212 allocs/op
+BenchmarkHTTPGet/net/http-18        	    2000	    363688 ns/op	   25451 B/op	     212 allocs/op
+BenchmarkHTTPGet/net/http-18        	    2000	    370346 ns/op	   25455 B/op	     212 allocs/op
+BenchmarkHTTPGet/safedial-18        	    2000	    423440 ns/op	   49016 B/op	     467 allocs/op
+BenchmarkHTTPGet/safedial-18        	    2000	    511662 ns/op	   48952 B/op	     467 allocs/op
+BenchmarkHTTPGet/safedial-18        	    2000	    749876 ns/op	   48907 B/op	     467 allocs/op
+BenchmarkHTTPGet/safedial-18        	    2000	    942790 ns/op	   48863 B/op	     467 allocs/op
+BenchmarkHTTPGet/safedial-18        	    2000	    549624 ns/op	   49021 B/op	     467 allocs/op
+PASS
+ok  	github.com/dbabi/safedial	14.124s

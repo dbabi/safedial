@@ -1,0 +1,107 @@
+$ go test -race -count=1 -v ./...
+# 2026-11-30T01:42:03Z, Darwin arm64, go version go1.26.11 darwin/arm64
+
+=== RUN   TestDiscoverNAT64
+--- PASS: TestDiscoverNAT64 (0.00s)
+=== RUN   TestCheckCorpus
+--- PASS: TestCheckCorpus (0.00s)
+=== RUN   TestDNSCorpus
+    safedial_test.go:215: 77 bad answers served over DNS, all refused with no connection attempt
+--- PASS: TestDNSCorpus (0.07s)
+=== RUN   TestLiteralCorpus
+--- PASS: TestLiteralCorpus (0.00s)
+=== RUN   TestIPv4Spellings
+    safedial_test.go:263: 127.1 (system resolver): safedial: refused 127.1: 127.0.0.1 is loopback
+    safedial_test.go:263: 0x7f.1 (system resolver): safedial: refused 0x7f.1: 127.0.0.1 is loopback
+    safedial_test.go:263: 0x7f000001 (system resolver): safedial: refused 0x7f000001: 127.0.0.1 is loopback
+    safedial_test.go:263: 2130706433 (system resolver): safedial: refused 2130706433: 127.0.0.1 is loopback
+    safedial_test.go:263: 017700000001 (system resolver): safedial: refused 017700000001: 127.0.0.1 is loopback
+    safedial_test.go:263: 0177.0.0.1 (system resolver): allowed: [177.0.0.1]
+    safedial_test.go:263: 127.0.0.1. (system resolver): lookup 127.0.0.1.: no such host
+    safedial_test.go:263: localhost (system resolver): safedial: refused localhost: ::1 is loopback
+    safedial_test.go:263: localhost. (system resolver): safedial: refused localhost.: ::1 is loopback
+    safedial_test.go:263: LOCALHOST (system resolver): safedial: refused LOCALHOST: ::1 is loopback
+    safedial_test.go:263: [::1] (system resolver): safedial: refused ::1 is loopback
+    safedial_test.go:263: 0:0:0:0:0:0:0:1 (system resolver): safedial: refused ::1 is loopback
+    safedial_test.go:263: ::ffff:7f00:1 (system resolver): safedial: refused ::ffff:127.0.0.1 is ipv4-mapped of 127.0.0.1 (loopback)
+--- PASS: TestIPv4Spellings (0.01s)
+=== RUN   TestDialPinsCheckedAddress
+--- PASS: TestDialPinsCheckedAddress (0.00s)
+=== RUN   TestRedirectChecked
+--- PASS: TestRedirectChecked (0.00s)
+=== RUN   TestRebinding
+    safedial_test.go:361: check-then-dial-by-name connected to 169.254.169.254:18131 after checking 127.0.0.1; 4 queries
+--- PASS: TestRebinding (0.00s)
+=== RUN   TestTLSKeepsHostName
+--- PASS: TestTLSKeepsHostName (0.01s)
+=== RUN   TestOwnAddresses
+--- PASS: TestOwnAddresses (0.00s)
+=== RUN   TestRealInterfaces
+    safedial_test.go:456: 16 interface prefixes, 3 pass the static checks and were refused as own
+--- PASS: TestRealInterfaces (0.00s)
+=== RUN   TestIPNetPrefixes
+--- PASS: TestIPNetPrefixes (0.00s)
+=== RUN   TestOrderAndBudget
+--- PASS: TestOrderAndBudget (1.10s)
+=== RUN   TestRefusedPortReportsLastError
+--- PASS: TestRefusedPortReportsLastError (0.00s)
+=== RUN   TestFamilies
+--- PASS: TestFamilies (0.00s)
+=== RUN   TestNAT64Prefixes
+--- PASS: TestNAT64Prefixes (0.00s)
+=== RUN   TestErrors
+--- PASS: TestErrors (0.00s)
+=== RUN   TestPlainDial
+--- PASS: TestPlainDial (0.00s)
+=== RUN   FuzzCheck
+=== RUN   FuzzCheck/seed#0
+=== RUN   FuzzCheck/seed#1
+=== RUN   FuzzCheck/seed#2
+=== RUN   FuzzCheck/seed#3
+=== RUN   FuzzCheck/seed#4
+=== RUN   FuzzCheck/seed#5
+=== RUN   FuzzCheck/seed#6
+=== RUN   FuzzCheck/seed#7
+=== RUN   FuzzCheck/seed#8
+=== RUN   FuzzCheck/seed#9
+=== RUN   FuzzCheck/seed#10
+--- PASS: FuzzCheck (0.00s)
+    --- PASS: FuzzCheck/seed#0 (0.00s)
+    --- PASS: FuzzCheck/seed#1 (0.00s)
+    --- PASS: FuzzCheck/seed#2 (0.00s)
+    --- PASS: FuzzCheck/seed#3 (0.00s)
+    --- PASS: FuzzCheck/seed#4 (0.00s)
+    --- PASS: FuzzCheck/seed#5 (0.00s)
+    --- PASS: FuzzCheck/seed#6 (0.00s)
+    --- PASS: FuzzCheck/seed#7 (0.00s)
+    --- PASS: FuzzCheck/seed#8 (0.00s)
+    --- PASS: FuzzCheck/seed#9 (0.00s)
+    --- PASS: FuzzCheck/seed#10 (0.00s)
+=== RUN   FuzzResolve
+=== RUN   FuzzResolve/seed#0
+=== RUN   FuzzResolve/seed#1
+=== RUN   FuzzResolve/seed#2
+--- PASS: FuzzResolve (0.00s)
+    --- PASS: FuzzResolve/seed#0 (0.00s)
+    --- PASS: FuzzResolve/seed#1 (0.00s)
+    --- PASS: FuzzResolve/seed#2 (0.00s)
+=== RUN   ExampleDialer_Transport
+--- PASS: ExampleDialer_Transport (0.00s)
+=== RUN   ExampleDialer_DialContext
+--- PASS: ExampleDialer_DialContext (0.00s)
+=== RUN   ExampleCheck
+--- PASS: ExampleCheck (0.00s)
+=== RUN   ExampleDialer_Resolve
+--- PASS: ExampleDialer_Resolve (0.00s)
+PASS
+ok  	github.com/dbabi/safedial	2.869s
+=== RUN   TestServer
+--- PASS: TestServer (0.00s)
+=== RUN   TestParseQuery
+--- PASS: TestParseQuery (0.00s)
+=== RUN   FuzzParseQuery
+=== RUN   FuzzParseQuery/seed#0
+--- PASS: FuzzParseQuery (0.00s)
+    --- PASS: FuzzParseQuery/seed#0 (0.00s)
+PASS
+ok  	github.com/dbabi/safedial/internal/dnstest	1.641s
