@@ -1,6 +1,6 @@
 #!/bin/sh
 # Regenerates results/: every claim in README.md is backed by one of these files. Each file starts with the command
-# that produced it and the machine it ran on. Usage: scripts/results.sh [fuzztime]   (default 60s per target)
+# that produced it and the machine it ran on. Usage: hack/results.sh [fuzztime]   (default 60s per target)
 set -eu
 cd "$(dirname "$0")/.."
 fuzztime=${1:-60s}
@@ -23,7 +23,8 @@ lint() {
 	[ -z "$unformatted" ] || { echo "gofmt: $unformatted"; return 1; }
 	echo "gofmt: clean"
 	go vet ./... && (cd compare && go vet ./...) && echo "go vet: clean"
-	shellcheck scripts/*.sh && echo "shellcheck: clean"
+	shellcheck hack/*.sh && echo "shellcheck: clean"
+	hack/docs-lint.sh && echo "docs-lint: clean"
 }
 run lint.txt lint
 run test.txt go test -race -count=1 -v ./...
