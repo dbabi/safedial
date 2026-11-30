@@ -24,15 +24,20 @@ jobs:
       # -count=1, so a cached pass is not a run; -v keeps the corpus, rebinding and interface counts in the log
       - name: go test -race
         run: go test -race -count=1 -v ./...
-      # TestIPv4Spellings through glibc's resolver, which may send DNS queries for the spellings off the runner.
+      # TestIPv4Spellings through glibc's resolver, in a loopback-only network namespace: nothing leaves the runner.
+      # glibc reads the numeric spellings itself; the names it can't read fail as DNS errors, which the test accepts.
+      # A daemon's Unix socket would reach past the namespace, so the hosts modules must be files and dns, with no nscd.
       # Fails unless 127.1 is read as 127.0.0.1 and refused: with cgo off, Go's own resolver would answer instead.
       - name: system resolver (glibc)
         if: matrix.os == 'ubuntu-26.04'
         shell: bash
-        env: {SAFEDIAL_SYSTEM_RESOLVER: '1', GODEBUG: netdns=cgo}
-        run: >-
-          go test -race -count=1 -v -run '^TestIPv4Spellings$' . | tee /dev/stderr |
-          grep -F '127.1 (system resolver): safedial: refused 127.1: 127.0.0.1 is loopback'
+        run: |
+          grep -E '^hosts:[[:space:]]+files[[:space:]]+dns[[:space:]]*$' /etc/nsswitch.conf
+          test ! -e /run/nscd/socket
+          go test -race -c -o "$RUNNER_TEMP/safedial.test" .
+          sudo unshare --net env SAFEDIAL_SYSTEM_RESOLVER=1 GODEBUG=netdns=cgo sh -c \
+            'ip link set lo up && exec "$0" -test.run "^TestIPv4Spellings$" -test.v' "$RUNNER_TEMP/safedial.test" |
+            tee /dev/stderr | grep -F '127.1 (system resolver): safedial: refused 127.1: 127.0.0.1 is loopback'
       # the corpus run against code.dny.dev/ssrf: a pure function, no network
       - name: compare
         working-directory: compare

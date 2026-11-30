@@ -8,7 +8,7 @@ This page is the one place for test results. The raw logs are in [`results/`](..
 | Where | What |
 |---|---|
 | CI, every push and pull request | `go vet` and `go test -race` on Linux amd64 and arm64; gofmt, staticcheck, shellcheck, govulncheck and `hack/docs-lint.sh`; the comparison run |
-| CI, the same runs, Linux amd64 only | `TestIPv4Spellings` again, through glibc's resolver: `SAFEDIAL_SYSTEM_RESOLVER=1` and `GODEBUG=netdns=cgo` |
+| CI, the same runs, Linux amd64 only | `TestIPv4Spellings` again, through glibc's resolver, in a network namespace with only loopback: `SAFEDIAL_SYSTEM_RESOLVER=1` and `GODEBUG=netdns=cgo` |
 | CI, nightly | each fuzz target for 1 hour, with its corpus kept between nights |
 | Apple M5 Pro, macOS 26, Go 1.26.11 | `hack/results.sh`, which wrote everything below |
 
@@ -16,7 +16,9 @@ All tests listen only on 127.0.0.1, ports 18130 to 18139, and never connect off 
 By default they send nothing off it: every DNS query goes to the test DNS server.
 With `SAFEDIAL_SYSTEM_RESOLVER=1`, `TestIPv4Spellings` also asks the system resolver.
 That resolver may send DNS queries for the test's host spellings to the machine's DNS servers.
-Only the CI step `system resolver (glibc)` sets it, on Linux amd64.
+In CI, only the step `system resolver (glibc)` sets it, on Linux amd64.
+That step runs in a network namespace with only loopback, so CI sends nothing off the runner.
+Only a local run with the variable set may send DNS queries off the machine.
 
 ## Results
 

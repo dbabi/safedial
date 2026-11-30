@@ -12,7 +12,8 @@ What works (each backed by a file in `results/`):
   (`results/test.txt`). Literal, IPv4-spelling, rebinding, redirect, TLS/SNI, own-address, budget and order tests pass
   under `-race`.
 - By default no test sends a packet off the machine. One CI step opts in and runs the IPv4-spelling test through
-  glibc's resolver (DECISIONS 23).
+  glibc's resolver, in a network namespace with only loopback (DECISIONS 23; the CI result is in Testing and Gates,
+  and `results/` predates it until #31).
 - Fuzz targets: `FuzzCheck`, `FuzzResolve`, `FuzzParseQuery`, 60 s each, clean (`results/fuzz.txt`).
 - Benchmarks and examples (`results/bench.txt`, `results/bench-summary.txt`, `example_test.go`).
 - README threat table and prior-art comparison, with a measured run against code.dny.dev/ssrf

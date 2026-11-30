@@ -115,9 +115,14 @@ Each entry: what was decided, and why. Newest last.
 
 23. **`TestIPv4Spellings` asks the system resolver only when `SAFEDIAL_SYSTEM_RESOLVER=1`** (#29). The system
     resolver is the point of the test, but it sends the names it can't parse to the machine's DNS servers: `127.0.0.1.`
-    on macOS, `0x7f.1` and `0x7f000001` from Go's own resolver on Linux. In CI those servers sit off the runner. So by
-    default the test resolves through the test DNS server alone, and no test sends a packet off the machine. One CI
-    step, on Linux amd64, sets the variable and `GODEBUG=netdns=cgo`. glibc then reads the spellings, where Go's own
-    resolver read them in CI before, and the step fails unless `127.1` is refused as loopback. Its queries carry only
-    the test's spellings. Each lookup has its own 2 s context deadline: `Resolve` never reads `Budget`, so the `Budget`
-    the test set limited nothing.
+    on macOS, `0x7f.1` and `0x7f000001` from Go's own resolver on Linux. In CI they leave the runner, through its stub
+    resolver or straight to the cloud's DNS server. So by default the test resolves through the test DNS server alone,
+    and no test sends a packet off the machine. One CI step, on Linux amd64, sets the variable and
+    `GODEBUG=netdns=cgo`. glibc then reads the spellings, where Go's own resolver read them in CI before, and the step
+    fails unless `127.1` is refused as loopback. That step runs the test binary in a network namespace with only
+    loopback, so CI sends nothing off the runner either. The check needs no network: glibc reads the numeric spellings
+    with inet_aton before any DNS lookup, and the names it can't read fail as DNS errors, which the test accepts. A
+    daemon's Unix socket would reach past the namespace, so the step first checks that the hosts modules in
+    `/etc/nsswitch.conf` are `files dns` and that nscd isn't running. Only a local run with the variable set may send
+    queries, and they carry only the test's spellings. Each lookup has its own 2 s context deadline: `Resolve` never
+    reads `Budget`, so the `Budget` the test set limited nothing.
