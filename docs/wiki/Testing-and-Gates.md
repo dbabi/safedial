@@ -8,11 +8,12 @@ The one exception is `bench-check-ab.txt`, which compares two commits and starts
 
 | Where | What |
 |---|---|
-| CI, every push and pull request | With Go 1.26.11, the `toolchain` line in `go.mod`: `go vet` and `go test -race` on Linux amd64 and arm64; gofmt, staticcheck, shellcheck, govulncheck and `hack/docs-lint.sh`; the comparison run |
+| CI, every push and pull request | With Go 1.26.11, the `toolchain` line in `go.mod`: `go vet` and `go test -race` on Linux amd64 and arm64, macOS arm64 and Windows amd64; gofmt, staticcheck, shellcheck, govulncheck and `hack/docs-lint.sh`; the comparison run |
 | CI, the same runs, Linux amd64 only | `go vet`, `go test -race` and the comparison run again, with Go 1.26.0, the oldest Go that `go.mod` allows, and with the newest stable Go |
+| CI, the same runs, Linux only | `TestRealInterfaces` with a dummy interface that holds `81.2.69.10/24` and `2a01:4f8:c010:1234::5/64`, and `SAFEDIAL_MIN_OWN=2`, so the test fails unless it finds 2 addresses that pass the static checks |
 | CI, the same runs, Linux amd64 only | `TestIPv4Spellings` again, through glibc's resolver, in a network namespace with only loopback: `SAFEDIAL_SYSTEM_RESOLVER=1` and `GODEBUG=netdns=cgo` |
 | CI, nightly | each fuzz target for 1 hour, with its corpus kept between nights in the Actions cache, and a copy committed in the package's `testdata/fuzz/<target>/` |
-| Apple M5 Pro, macOS 26, Go 1.26.11 | `hack/results.sh`, which wrote everything below |
+| Apple M5 Pro, macOS 26, Go 1.26.11 | `hack/results.sh`, which wrote `results/` |
 
 All tests listen only on 127.0.0.1, ports 18130 to 18139, and never connect off the machine.
 By default they send nothing off it: every DNS query goes to the test DNS server.
@@ -33,7 +34,8 @@ From the run in `results/` (macOS arm64, Go 1.26.11):
 - **Fuzzing:** `FuzzCheck`, `FuzzResolve` and `FuzzParseQuery`, 60 seconds each, found nothing.
 - **Lint:** gofmt, go vet, shellcheck and `hack/docs-lint.sh` are clean.
 
-On Linux in CI, the same 82 answers were refused (run 46405799694, amd64 and arm64, Go 1.26.11).
+In CI, the same 82 answers were refused on Linux, macOS and Windows (run 46531555145, Go 1.26.11).
+On each of them, a dial to a closed loopback port failed as refused: `WSAECONNREFUSED` on Windows, `ECONNREFUSED` elsewhere.
 In the `system resolver (glibc)` step, glibc read `127.1`, `0x7f.1`, `0x7f000001`, `2130706433`, `017700000001` and `0177.0.0.1` as `127.0.0.1`.
 safedial refused each one as loopback.
 The step ran in a network namespace with only loopback, and `/etc/nsswitch.conf` listed only `files dns` for hosts.
@@ -59,6 +61,19 @@ By hand on the test Mac, not by `hack/results.sh`:
 - Go 1.26.0 and Go 1.27.4 pass `go vet`, `go test -race` and the comparison run.
 - With the `go` line set to 1.24.0, `go vet`'s stdversion check and the compiler still pass.
 - At 1.23, `go vet` fails only on the seven `testing.Loop` calls in `bench_test.go`, which need Go 1.24.
+
+`TestRealInterfaces` refuses each interface address that passes the static checks as an own address, and a neighbour of each as `own-prefix`:
+
+| Where | Interface prefixes | Pass the static checks, refused as own | Neighbours refused as `own-prefix` |
+|---|---|---|---|
+| Test Mac, the run in `results/` | 16 | 3 | not checked then |
+| Test Mac, by hand, Go 1.26.11, output in [#47](https://github.com/dbabi/safedial/pull/47) | 16 | 3 | 3 |
+| CI, Linux amd64 and arm64, with the dummy interface | 8 | 2 | 2 |
+| CI, macOS arm64 | 9 | none, so the test skips | none |
+| CI, Windows amd64 | 4 | none, so the test skips | none |
+
+The CI rows are from run 46531555145.
+On the test Mac, by hand, `SAFEDIAL_MIN_OWN=99` makes the test fail, and `SAFEDIAL_MIN_OWN=3` lets it pass (output in [#47](https://github.com/dbabi/safedial/pull/47)).
 
 ## Benchmarks
 

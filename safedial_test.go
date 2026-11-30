@@ -1,6 +1,7 @@
 package safedial
 
 import (
+	"cmp"
 	"context"
 	"crypto/tls"
 	"crypto/x509"
@@ -14,7 +15,9 @@ import (
 	"net/http/httptest"
 	"net/netip"
 	"os"
+	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -488,15 +491,23 @@ func TestAllowOverOwnAddresses(t *testing.T) {
 	}
 }
 
-// TestRealInterfaces refuses every address this machine has that passes the static checks.
+// TestRealInterfaces refuses every address this machine has that passes the static checks, and a neighbour of each in
+// its network. SAFEDIAL_MIN_OWN is how many such addresses the machine must have; CI's Linux legs add 2.
 func TestRealInterfaces(t *testing.T) {
 	env(t)
+	need, err := strconv.Atoi(cmp.Or(os.Getenv("SAFEDIAL_MIN_OWN"), "0"))
+	if err != nil {
+		t.Fatalf("SAFEDIAL_MIN_OWN: %v", err)
+	}
 	own, err := InterfacePrefixes()
 	if err != nil {
 		t.Fatal(err)
 	}
+	isOwn := func(b netip.Addr) bool {
+		return slices.ContainsFunc(own, func(p netip.Prefix) bool { return p.Addr().WithZone("") == b })
+	}
 	d := &Dialer{}
-	n := 0
+	n, neighbours := 0, 0
 	for _, p := range own {
 		a := p.Addr().WithZone("")
 		if Check(a) != nil {
@@ -507,8 +518,32 @@ func TestRealInterfaces(t *testing.T) {
 		if !errors.Is(err, OwnAddress) {
 			t.Errorf("own %s: %v", a, err)
 		}
+		bits := p.Bits()
+		if a.Is6() && bits > 64 {
+			bits = 64 // as in ownCheck
+		}
+		lan, _ := a.Prefix(bits)
+		for _, b := range []netip.Addr{a.Next(), a.Prev()} {
+			if !lan.Contains(b) || Check(b) != nil || isOwn(b) {
+				continue // outside the network (a /32 has no neighbour), refused by the static checks, or one of ours
+			}
+			if _, err := d.Resolve(context.Background(), "tcp", b.String()); errors.Is(err, OwnPrefix) {
+				neighbours++
+			} else {
+				t.Errorf("%s, a neighbour of own %s: %v, want %s", b, p, err, OwnPrefix)
+			}
+			break
+		}
 	}
-	t.Logf("%d interface prefixes, %d pass the static checks and were refused as own", len(own), n)
+	t.Logf("%d interface prefixes, %d pass the static checks and were refused as own; %d neighbours, as own-prefix",
+		len(own), n, neighbours)
+	if n < need {
+		t.Fatalf("SAFEDIAL_MIN_OWN is %d, but only %d addresses pass the static checks", need, n)
+	}
+	if n == 0 {
+		t.Skip("no interface address passes the static checks, so there is no own address to refuse; " +
+			"SAFEDIAL_MIN_OWN sets how many there must be")
+	}
 }
 
 func TestIPNetPrefixes(t *testing.T) {
@@ -596,8 +631,12 @@ func TestRefusedPortReportsLastError(t *testing.T) {
 	d := &Dialer{Resolver: dns.Resolver(), Allow: loopback, OwnAddrs: noOwn}
 	dns.Set("closed.test", netip.MustParseAddr("127.0.0.1"))
 	_, err := d.DialContext(context.Background(), "tcp", "closed.test:18138") // nothing listens there
+	refused := syscall.ECONNREFUSED
+	if runtime.GOOS == "windows" {
+		refused = 10061 // WSAECONNREFUSED: Go's syscall.ECONNREFUSED there is an invented errno that no connect returns
+	}
 	var de *DialError
-	if !errors.As(err, &de) || !errors.Is(err, syscall.ECONNREFUSED) || de.Host != "closed.test" {
+	if !errors.As(err, &de) || !errors.Is(err, refused) || de.Host != "closed.test" {
 		t.Errorf("got %v", err)
 	}
 }

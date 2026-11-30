@@ -1,6 +1,6 @@
-# go vet and go test -race on Linux amd64 and arm64, and lint. The test DNS server and upstreams bind 127.0.0.1:18130-18132.
-# Those runs use go.mod's toolchain line. Two more amd64 legs run its go line, the oldest Go that go.mod allows, and
-# the newest stable Go.
+# go vet and go test -race on Linux amd64 and arm64, macOS arm64 and Windows amd64, and lint. The test DNS server and
+# upstreams bind 127.0.0.1:18130-18132. Those runs use go.mod's toolchain line. Two more Linux amd64 legs run its go
+# line, the oldest Go that go.mod allows, and the newest stable Go.
 name: ci
 on:
   push:
@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, ubuntu-26.04-arm]
+        os: [ubuntu-26.04, ubuntu-26.04-arm, macos-26, windows-2025]
         # '' reads go.mod, where setup-go takes the toolchain line before the go line. An include entry that changes no
         # value here would merge into an existing leg, so each entry sets another go value and adds a leg. setup-go
         # exports GOTOOLCHAIN=local, so the floor leg can't switch up to the toolchain line.
@@ -38,6 +38,17 @@ jobs:
       - if: startsWith(matrix.go, '1.')
         run: test "$(go env GOVERSION)" = "go$(go list -m -f '{{.GoVersion}}')"
       - run: go vet ./...
+      # The runners' own addresses are private or link-local, so TestRealInterfaces would have none to refuse. A dummy
+      # interface gets a public IPv4 /24 and a global IPv6 /64, the ones TestOwnAddresses uses. With SAFEDIAL_MIN_OWN=2
+      # the test fails unless it finds both. A dummy interface drops every packet sent to it: nothing leaves the runner.
+      - name: global addresses on a dummy interface
+        if: runner.os == 'Linux'
+        run: |
+          sudo ip link add safedial0 type dummy
+          sudo ip link set safedial0 up
+          sudo ip addr add 81.2.69.10/24 dev safedial0
+          sudo ip addr add 2a01:4f8:c010:1234::5/64 dev safedial0
+          echo SAFEDIAL_MIN_OWN=2 >> "$GITHUB_ENV"
       # -count=1, so a cached pass is not a run; -v keeps the corpus, rebinding and interface counts in the log
       - name: go test -race
         run: go test -race -count=1 -v ./...

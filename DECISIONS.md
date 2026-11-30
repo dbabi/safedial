@@ -191,3 +191,24 @@ Each entry: what was decided, and why. Newest last.
     update can't move x/tools alone and break the staticcheck build. The rule also limits Dependabot's security pull
     requests for `/tools` to those two modules. Its alerts still cover the rest, and none of them reaches users:
     `tools/` is its own module, which only the lint job runs.
+
+29. **CI runs the unit tests on macOS and Windows too, and on Linux `TestRealInterfaces` gets global addresses to
+    refuse** (#32). The platforms differ where safedial cares: resolvers read IPv4 spellings differently, and interface
+    lists differ. The `unit` matrix adds `macos-26` and `windows-2025`, pinned to an OS version like the Ubuntu labels,
+    so a new OS version comes in a pull request, not when GitHub moves a `-latest` label. `test` still needs every leg,
+    so the ruleset, which requires only `test` and `lint`, needs no change. On Windows, Go's `syscall.ECONNREFUSED` is
+    an invented errno that no connect returns, so `TestRefusedPortReportsLastError` matches `WSAECONNREFUSED`, 10061,
+    there. The standard library has no name for it, and `golang.org/x/sys` would be safedial's first dependency. Git for
+    Windows checks text files out with CRLF line endings by default. dash then reads `set -u` with a carriage return and
+    stops with status 2, so both docs-lint tests failed on the first Windows run. `.gitattributes` keeps shell scripts
+    at LF on every checkout. The Markdown files stay CRLF there, and `docs-lint.sh` reads them as it reads LF.
+    `docs-lint.sh` also prints its findings with `printf '%s'` instead of `echo`: dash's `echo` reads backslash escapes,
+    so it turned the `\001` in a Windows temporary path into a control character. No interface address on the four
+    runners passes the static checks, so `TestRealInterfaces` would check nothing in CI and still pass, as it did on
+    Linux before. Now both Linux legs add a dummy interface with `81.2.69.10/24` and `2a01:4f8:c010:1234::5/64`, the
+    networks `TestOwnAddresses` uses, and set `SAFEDIAL_MIN_OWN=2`. The test fails when fewer addresses pass the static
+    checks than that. With no minimum and no passing address, it skips and says why. The addresses are public: the
+    static checks refuse the documentation ranges before the own-address check ever sees them. For each passing address,
+    the test also checks that a neighbour in its network is refused as `own-prefix`, counting an IPv6 network as at
+    least its /64, as `ownCheck` does. That half of `ownCheck` had never run on real interface data. The test only
+    resolves IP literals, so it connects nowhere, and a dummy interface drops whatever is routed to it.
