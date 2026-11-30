@@ -85,3 +85,8 @@ Each entry: what was decided, and why. Newest last.
     `docs/wiki/`, mirrored to the GitHub wiki; every number lives in `docs/wiki/Testing-and-Gates.md`, so a rerun
     changes one page. `hack/docs-lint.sh` and `hack/wiki-sync.py` are agentbox's, with safedial's file list and the
     private-path rule widened to `/Volumes/` and `/home/`. Scripts moved from `scripts/` to `hack/` to match.
+
+19. **A mascot drawn by a script** (#2). Pin, a rotary dial with a push-pin, is a cousin of agentbox's Snib and shares
+    its palette. `hack/mascot.py` draws every file from small grids with the standard library alone (zlib and struct
+    for PNG), so there is no image editor state to lose, and a Go test checks the committed files are what it draws.
+    The wordmark has a drop shadow instead of Snib's outline: an outline fills the 1 px gaps of a 5 x 7 font.

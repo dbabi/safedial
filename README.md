@@ -1,3 +1,5 @@
+<p align="center"><img src="mascot/banner.png" alt="safedial banner with Pin, the pixel-art mascot" width="640"></p>
+
 <p align="center">
   <a href="https://github.com/dbabi/safedial/actions/workflows/ci.yml"><img src="https://github.com/dbabi/safedial/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/dbabi/safedial/actions/workflows/fuzz.yml"><img src="https://github.com/dbabi/safedial/actions/workflows/fuzz.yml/badge.svg" alt="Fuzz"></a>
