@@ -2,7 +2,7 @@
 # docs-lint.sh: check reader-facing docs against docs/STYLE.md. Prints file:line: rule for each problem.
 # Usage: hack/docs-lint.sh [file.md ...]
 # With no files it checks the pages STYLE.md covers, plus the privacy rules on DECISIONS.md and STATUS.md.
-# From agentbox hack/docs-lint.sh (Apache-2.0, same author); the file list and the private paths are safedial's.
+# From agentbox hack/docs-lint.sh (Apache-2.0, same author); the file list, the private paths and the printf output lines are safedial's.
 # These are regression guards: they catch known jargon and broken links, not bad prose.
 set -u
 

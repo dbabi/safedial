@@ -11,7 +11,7 @@ This page is the one place for test results. The raw logs are in [`results/`](..
 | CI, the same runs, Linux only | `TestRealInterfaces` with a dummy interface that holds `81.2.69.10/24` and `2a01:4f8:c010:1234::5/64`, and `SAFEDIAL_MIN_OWN=2`, so the test fails unless it finds 2 addresses that pass the static checks |
 | CI, the same runs, Linux amd64 only | `TestIPv4Spellings` again, through glibc's resolver, in a network namespace with only loopback: `SAFEDIAL_SYSTEM_RESOLVER=1` and `GODEBUG=netdns=cgo` |
 | CI, nightly | each fuzz target for 1 hour, with its corpus kept between nights |
-| Apple M5 Pro, macOS 26, Go 1.26.11 | `hack/results.sh`, which wrote everything below |
+| Apple M5 Pro, macOS 26, Go 1.26.11 | `hack/results.sh`, which wrote `results/` |
 
 All tests listen only on 127.0.0.1, ports 18130 to 18139, and never connect off the machine.
 By default they send nothing off it: every DNS query goes to the test DNS server.
@@ -45,13 +45,13 @@ The macOS run in `results/` predates the opt-in: its system resolver read `0177.
 | Where | Interface prefixes | Pass the static checks, refused as own | Neighbours refused as `own-prefix` |
 |---|---|---|---|
 | Test Mac, the run in `results/` | 16 | 3 | not checked then |
-| Test Mac, by hand, Go 1.26.11 | 16 | 3 | 3 |
+| Test Mac, by hand, Go 1.26.11, output in [#47](https://github.com/dbabi/safedial/pull/47) | 16 | 3 | 3 |
 | CI, Linux amd64 and arm64, with the dummy interface | 8 | 2 | 2 |
 | CI, macOS arm64 | 9 | none, so the test skips | none |
 | CI, Windows amd64 | 6 | none, so the test skips | none |
 
 The CI rows are from run 46431965754.
-On the test Mac, `SAFEDIAL_MIN_OWN=99` makes the test fail, and `SAFEDIAL_MIN_OWN=3` lets it pass.
+On the test Mac, by hand, `SAFEDIAL_MIN_OWN=99` makes the test fail, and `SAFEDIAL_MIN_OWN=3` lets it pass (output in [#47](https://github.com/dbabi/safedial/pull/47)).
 
 ## Benchmarks
 
