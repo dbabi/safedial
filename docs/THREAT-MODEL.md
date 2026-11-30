@@ -25,6 +25,7 @@ The goal is that the program never connects to an internal address, a cloud meta
 | The machine's own addresses | its public address reaches a `0.0.0.0` listener; a SLAAC neighbour shares its /64 | the interface addresses are read at each dial | `TestOwnAddresses`, `TestRealInterfaces` |
 | Redirect to an internal URL | `302 Location: http://169.254.169.254/` | every hop dials through the same Transport | `TestRedirectChecked` |
 | Proxy bypass | `HTTPS_PROXY` is set, and the proxy resolves the name itself | the Transport uses no proxy | `TestPlainDial` |
+| Inherited TLS hooks | the program set `DialTLSContext` or `TLSNextProto` on `http.DefaultTransport`, so HTTPS would dial around the checks | the Transport is built fresh, not cloned | `TestTransportIgnoresDefaultTransportHooks` |
 | SNI and certificate confusion | dialing an IP literal loses the name | the Transport does TLS on the pinned connection with the URL's name | `TestTLSKeepsHostName` |
 | Many slow addresses | a name answers many blackholed addresses | one budget; each address gets an even share of what is left | `TestOrderAndBudget` |
 | Zone tricks | `[fe80::1%eth0]` | zoned addresses are refused | corpus |

@@ -186,12 +186,19 @@ func (d *Dialer) Dial(network, address string) (net.Conn, error) {
 	return d.DialContext(context.Background(), network, address)
 }
 
-// Transport is a clone of http.DefaultTransport whose every connection is a pinned dial. It uses no proxy: a proxy
-// would resolve the name itself, after the check. TLS is the Transport's own, so SNI, the certificate check and the
-// Host header keep the URL's host name. Redirects are dialed through it too, so each hop is checked.
+// Transport is a new http.Transport with http.DefaultTransport's default settings, whose every connection is a
+// pinned dial. It is built fresh rather than cloned, so no hook a program set on http.DefaultTransport carries over:
+// a DialTLSContext, DialTLS or TLSNextProto there would let HTTPS connect without the checks. It uses no proxy: a
+// proxy would resolve the name itself, after the check. TLS is the Transport's own, so SNI, the certificate check and
+// the Host header keep the URL's host name. Redirects are dialed through it too, so each hop is checked. Change its
+// settings as you need, but don't set DialTLSContext, DialTLS, TLSNextProto or Proxy on it.
 func (d *Dialer) Transport() *http.Transport {
-	t := http.DefaultTransport.(*http.Transport).Clone()
-	t.Proxy = nil
-	t.DialContext = d.DialContext
-	return t
+	return &http.Transport{ // the settings of Go's http.DefaultTransport
+		DialContext:           d.DialContext,
+		ForceAttemptHTTP2:     true,
+		MaxIdleConns:          100,
+		IdleConnTimeout:       90 * time.Second,
+		TLSHandshakeTimeout:   10 * time.Second,
+		ExpectContinueTimeout: 1 * time.Second,
+	}
 }

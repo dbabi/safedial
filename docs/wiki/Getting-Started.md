@@ -42,8 +42,10 @@ d := &safedial.Dialer{}
 client := &http.Client{Transport: d.Transport()}
 ```
 
-`Transport()` returns a clone of `http.DefaultTransport` with two changes.
+`Transport()` returns a new `http.Transport` with `http.DefaultTransport`'s default settings.
 Every connection dials through `d.DialContext`, and it uses no proxy.
+It is built fresh, so hooks a program set on `http.DefaultTransport` don't carry over.
+Don't set `DialTLSContext`, `DialTLS`, `TLSNextProto` or `Proxy` on it: HTTPS would then connect without the checks.
 Redirects dial through the same Transport, so each hop is checked.
 Set timeouts, TLS settings and redirect rules on the Transport and the client as usual.
 

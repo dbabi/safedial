@@ -96,3 +96,10 @@ Each entry: what was decided, and why. Newest last.
     (own addresses included) with no second lookup. So the command shows every answer's verdict, not only the first
     refusal, and can't drift from what a dial would do. It never connects. Exit status 0/1/2 (allowed, refused,
     error) makes it usable in scripts. NAT64 discovery is off by default because it sends a DNS query of its own.
+
+21. **`Transport()` builds a new `http.Transport` instead of cloning `http.DefaultTransport`** (GHSA-j6p4-cq9p-6rm2).
+    `Clone` copies `DialTLSContext`, `DialTLS` and `TLSNextProto`. A program that set any of them on
+    `http.DefaultTransport`, for example with `http2.ConfigureTransport`, got HTTPS that connected without the checks,
+    and a program that replaced `http.DefaultTransport` with another `RoundTripper` got a panic. A fresh Transport with
+    the default settings has none of the hooks. The cost: settings a program changed on `http.DefaultTransport` don't
+    carry over either; it sets them on the returned Transport.
