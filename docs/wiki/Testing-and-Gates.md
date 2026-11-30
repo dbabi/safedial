@@ -10,6 +10,7 @@ This page is the one place for test results. The raw logs are in [`results/`](..
 | CI, every push and pull request | `go vet` and `go test -race` on Linux amd64 and arm64; gofmt, staticcheck, shellcheck, govulncheck and `hack/docs-lint.sh`; the comparison run |
 | CI, the same runs, Linux amd64 only | `TestIPv4Spellings` again, through glibc's resolver, in a network namespace with only loopback: `SAFEDIAL_SYSTEM_RESOLVER=1` and `GODEBUG=netdns=cgo` |
 | CI, nightly | each fuzz target for 1 hour, with its corpus kept between nights |
+| CI, weekly and by hand | `hack/results.sh` on Linux amd64 and arm64; each leg uploads its logs |
 | Apple M5 Pro, macOS 26, Go 1.26.11 | `hack/results.sh`, which wrote everything below |
 
 All tests listen only on 127.0.0.1, ports 18130 to 18139, and never connect off the machine.
@@ -71,3 +72,16 @@ hack/results.sh 60s
 ```
 
 It takes about 6 minutes. The connection benchmarks are capped at 2000 iterations and close with a reset, so they leave no TIME_WAIT sockets.
+
+A second argument names another directory, such as `hack/results.sh 60s results/linux-amd64`.
+The `results` workflow runs the script on Linux amd64 and arm64, every week and when started by hand.
+Each leg uploads its files as an artifact, `results-linux-amd64` or `results-linux-arm64`.
+To keep a Linux run, start the workflow on the commit of the Mac run.
+Then commit each leg's files under `results/linux-amd64/` or `results/linux-arm64/`.
+With the GitHub CLI and write access to the repository:
+
+```sh
+gh workflow run results.yml
+gh run download <run-id> -n results-linux-amd64 -D results/linux-amd64
+gh run download <run-id> -n results-linux-arm64 -D results/linux-arm64
+```

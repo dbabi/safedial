@@ -20,7 +20,9 @@ What works (each backed by a file in `results/`):
   (`results/compare-ssrf.txt`).
 - gofmt, go vet, shellcheck clean; coverage 98.1%.
 
-Regenerate everything: `hack/results.sh 60s` (about 6 minutes).
+Regenerate everything: `hack/results.sh 60s` (about 6 minutes). The `results` workflow runs it on Linux amd64 and
+arm64, weekly and by hand, and uploads the files (DECISIONS 32). They go under `results/linux-amd64/` and
+`results/linux-arm64/` when `results/` is rerun for the release (#31).
 
 ## Next
 

@@ -126,3 +126,18 @@ Each entry: what was decided, and why. Newest last.
     `/etc/nsswitch.conf` are `files dns` and that nscd isn't running. Only a local run with the variable set may send
     queries, and they carry only the test's spellings. Each lookup has its own 2 s context deadline: `Resolve` never
     reads `Budget`, so the `Budget` the test set limited nothing.
+
+32. **`hack/results.sh` writes to the directory it is given, and a weekly workflow runs it on Linux** (#31). Every
+    file in `results/` came from one Mac, and the Linux evidence was a CI log, which GitHub keeps for 90 days at most.
+    The script's second argument names the directory, `results/` by default; a relative one is taken from the caller's
+    directory. The `results` workflow runs the script on `ubuntu-26.04` and `ubuntu-26.04-arm` every week and when
+    started by hand, and each leg uploads its directory. It commits nothing: like every workflow here but `wiki`, it
+    can only read the repository. Artifacts expire like logs, so a run worth keeping comes in through a pull request,
+    under `results/linux-amd64/` and `results/linux-arm64/`. A Linux run then never overwrites the Mac files, and line
+    2 of each file names the machine. It is not a `ci` job: it fuzzes for 3 minutes, and what it makes is files to
+    keep, not a check for each pull request. The script now writes `bench-summary.txt` too, with
+    `hack/bench-median.awk`: the median of each column over each benchmark's runs. awk is on macOS and Ubuntu, and
+    benchstat, which does the same, would be a tool fetched at run time. No script wrote the old file: its first line
+    named no command, and its B/op and allocs/op columns were each benchmark's first run, not the median. The script's
+    lint step failed only when gofmt or docs-lint did. `set -e` ignores a failure before `&&`, so a `go vet` or
+    shellcheck failure let the step pass. Each check now returns on its own failure.

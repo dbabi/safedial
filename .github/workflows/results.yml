@@ -1,0 +1,36 @@
+# hack/results.sh on Linux amd64 and arm64, weekly and by hand. Each leg uploads its directory of logs. To keep a run
+# as evidence, commit its files under results/linux-amd64/ and results/linux-arm64/.
+name: results
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 7 * * 1' # weekly, so the files show what a new Go release or runner image changes
+permissions:
+  contents: read
+jobs:
+  results:
+    name: results (linux-${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-26.04, arch: amd64}
+          - {os: ubuntu-26.04-arm, arch: arm64}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: {go-version-file: go.mod}
+      # the script's lint step runs shellcheck
+      - run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - run: hack/results.sh 60s "results/linux-$ARCH"
+        env: {ARCH: '${{ matrix.arch }}'}
+      # the script writes every log to a file, so a failed run uploads them too
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: results-linux-${{ matrix.arch }}
+          path: results/linux-${{ matrix.arch }}/
+          if-no-files-found: error
