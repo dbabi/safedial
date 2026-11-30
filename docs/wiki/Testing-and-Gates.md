@@ -7,7 +7,7 @@ This page is the one place for test results. The raw logs are in [`results/`](..
 
 | Where | What |
 |---|---|
-| CI, every push and pull request | `go vet` and `go test -race` on Linux amd64 and arm64; gofmt, staticcheck, shellcheck, govulncheck and `hack/docs-lint.sh`; the comparison run |
+| CI, on pushes to `main`, every pull request, weekly and by hand | `go vet` and `go test -race` on Linux amd64 and arm64; gofmt, staticcheck, shellcheck, govulncheck and `hack/docs-lint.sh`; the comparison run |
 | CI, the same runs, Linux amd64 only | `TestIPv4Spellings` again, through glibc's resolver, in a network namespace with only loopback: `SAFEDIAL_SYSTEM_RESOLVER=1` and `GODEBUG=netdns=cgo` |
 | CI, nightly | each fuzz target for 1 hour, with its corpus kept between nights |
 | Apple M5 Pro, macOS 26, Go 1.26.11 | `hack/results.sh`, which wrote everything below |
@@ -25,7 +25,7 @@ Only a local run with the variable set may send DNS queries off the machine.
 From the run in `results/` (macOS arm64, Go 1.26.11):
 
 - **DNS corpus:** the test DNS server served 77 bad answers, each alone and next to a good answer. Every one was refused, with zero connection attempts (`TestDNSCorpus`).
-- **Rebinding:** a client that checks a name and then dials it by name connected to `169.254.169.254:18131` after checking `127.0.0.1`. The pinned dial made one A and one AAAA query and connected to what it checked (`TestRebinding`).
+- **Rebinding:** a client that checks a name and then dials it by name checked `127.0.0.1`, then dialed `169.254.169.254:18131`. The test stopped that dial before it connected. The pinned dial made one A and one AAAA query and connected to what it checked (`TestRebinding`). The test's log line in `results/test.txt` still says "connected to"; that run predates #38, which fixed the wording.
 - **Own addresses:** of 16 interface prefixes on the test Mac, 3 pass the static checks; all 3 were refused as own addresses (`TestRealInterfaces`).
 - **Coverage:** 98.1% of statements in the package, 96.6% in the test DNS server.
 - **Fuzzing:** `FuzzCheck`, `FuzzResolve` and `FuzzParseQuery`, 60 seconds each, found nothing.
