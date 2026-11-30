@@ -32,12 +32,26 @@ From the run in `results/` (macOS arm64, Go 1.26.11):
 - **Fuzzing:** `FuzzCheck`, `FuzzResolve` and `FuzzParseQuery`, 60 seconds each, found nothing.
 - **Lint:** gofmt, go vet and shellcheck are clean.
 
-On Linux in CI, the same 77 answers were refused.
+In CI, the same 77 answers were refused on Linux, macOS and Windows (run 46431965754, Go 1.26.11).
+On each of them, a dial to a closed loopback port failed as refused: `WSAECONNREFUSED` on Windows, `ECONNREFUSED` elsewhere.
 In the `system resolver (glibc)` step, glibc read `127.1`, `0x7f.1`, `0x7f000001`, `2130706433`, `017700000001` and `0177.0.0.1` as `127.0.0.1`.
 safedial refused each one as loopback.
 The step ran in a network namespace with only loopback, and `/etc/nsswitch.conf` listed only `files dns` for hosts.
 No DNS server was in reach: `127.0.0.1.` and `localhost.` failed with `Temporary failure in name resolution` (run 46380339450, Linux amd64, Go 1.26.11).
 The macOS run in `results/` predates the opt-in: its system resolver read `0177.0.0.1` as `177.0.0.1`.
+
+`TestRealInterfaces` refuses each interface address that passes the static checks as an own address, and a neighbour of each as `own-prefix`:
+
+| Where | Interface prefixes | Pass the static checks, refused as own | Neighbours refused as `own-prefix` |
+|---|---|---|---|
+| Test Mac, the run in `results/` | 16 | 3 | not checked then |
+| Test Mac, by hand, Go 1.26.11 | 16 | 3 | 3 |
+| CI, Linux amd64 and arm64, with the dummy interface | 8 | 2 | 2 |
+| CI, macOS arm64 | 9 | none, so the test skips | none |
+| CI, Windows amd64 | 6 | none, so the test skips | none |
+
+The CI rows are from run 46431965754.
+On the test Mac, `SAFEDIAL_MIN_OWN=99` makes the test fail, and `SAFEDIAL_MIN_OWN=3` lets it pass.
 
 ## Benchmarks
 
