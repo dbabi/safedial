@@ -31,7 +31,7 @@ From the run in `results/` (macOS arm64, Go 1.26.11):
 - **Fuzzing:** `FuzzCheck`, `FuzzResolve` and `FuzzParseQuery`, 60 seconds each, found nothing.
 - **Lint:** gofmt, go vet, shellcheck and `hack/docs-lint.sh` are clean.
 
-On Linux in CI, the same 82 answers were refused.
+On Linux in CI, the same 82 answers were refused (run 46405799694, amd64 and arm64, Go 1.26.11).
 In the `system resolver (glibc)` step, glibc read `127.1`, `0x7f.1`, `0x7f000001`, `2130706433`, `017700000001` and `0177.0.0.1` as `127.0.0.1`.
 safedial refused each one as loopback.
 The step ran in a network namespace with only loopback, and `/etc/nsswitch.conf` listed only `files dns` for hosts.
