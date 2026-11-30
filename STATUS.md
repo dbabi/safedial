@@ -14,6 +14,9 @@ What works (each backed by a file in `results/`):
 - By default no test sends a packet off the machine. One CI step opts in and runs the IPv4-spelling test through
   glibc's resolver, in a network namespace with only loopback (DECISIONS 23; the CI result is in Testing and Gates,
   and `results/` predates it until #31).
+- `go.mod` asks for Go 1.26.0 or later and keeps 1.26.11 as its toolchain. CI runs the unit tests on 1.26.0, 1.26.11
+  and the newest stable Go; staticcheck and govulncheck are pinned in `tools/go.mod` (DECISIONS 27; the CI result is in
+  Testing and Gates). v0.1.0 to v0.2.1 still ask for 1.26.11; the next release carries the change (#36).
 - Fuzz targets: `FuzzCheck`, `FuzzResolve`, `FuzzParseQuery`, 60 s each, clean (`results/fuzz.txt`).
 - Benchmarks and examples (`results/bench.txt`, `results/bench-summary.txt`, `example_test.go`).
 - README threat table and prior-art comparison, with a measured run against code.dny.dev/ssrf
@@ -25,7 +28,7 @@ Regenerate everything: `hack/results.sh 60s` (about 6 minutes).
 ## Next
 
 1. Corpus runners for more SSRF libraries (#4).
-2. Milestone 6: CI on more platforms and Go versions, and Linux evidence (#30 to #34, #37).
+2. Milestone 6: CI on more platforms, and Linux evidence (#31 to #34, #37).
 3. Optional `CachedInterfacePrefixes(ttl)` if a caller needs fewer allocations per dial (#35).
 4. An independent review of the address lists (#27).
 

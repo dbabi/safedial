@@ -5,7 +5,7 @@ updates:
     schedule:
       interval: weekly
   - package-ecosystem: gomod
-    directories: [/, /compare]
+    directories: [/, /compare, /tools]
     schedule:
       interval: weekly
     groups:

@@ -1,6 +1,6 @@
 module github.com/dbabi/safedial/compare
 
-go 1.26.11
+go 1.26.0
 
 replace github.com/dbabi/safedial => ../
 

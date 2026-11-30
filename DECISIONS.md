@@ -126,3 +126,21 @@ Each entry: what was decided, and why. Newest last.
     `/etc/nsswitch.conf` are `files dns` and that nscd isn't running. Only a local run with the variable set may send
     queries, and they carry only the test's spellings. Each lookup has its own 2 s context deadline: `Resolve` never
     reads `Budget`, so the `Budget` the test set limited nothing.
+
+27. **`go.mod` asks for Go 1.26.0, develops on 1.26.11, and CI tests both ends** (#30). Since Go 1.21 the `go` line is
+    a minimum: under `GOTOOLCHAIN=local` an older Go refuses the module, and `go get` raises an importer's own `go`
+    line to it. So `go 1.26.11` locked out Go 1.26.0 to 1.26.10 and passed a patch-level minimum on to every module
+    that imports safedial. The line is now `go 1.26.0`, in `compare/go.mod` too, because every unit leg runs
+    `compare/`. 1.26 is the oldest Go release that still gets security fixes. Go 1.24 and 1.25 pass the static checks
+    (Testing and Gates), but they get no fixes, and the `go` line also sets the language version and the GODEBUG
+    defaults of safedial's own tests and of `safedial check`. Below 1.26, `urlstrictcolons=0` would let the command's
+    `url.Parse` read `http://localhost:1:2/` as the host `localhost:1`. `toolchain go1.26.11` keeps the development
+    version. Go ignores the line in a module that imports safedial, and setup-go reads it before the `go` line, so
+    lint, fuzz and the two existing unit legs still run 1.26.11, and govulncheck checks a patched standard library.
+    Two more amd64 legs set `go-version` instead, to `1.26.0` and `stable`. setup-go exports `GOTOOLCHAIN=local`, so
+    the floor leg can't switch up to the toolchain line, and a step fails unless that leg runs the `go` line itself.
+    An `include` entry that changes no value of the original matrix merges into an existing leg instead of adding
+    one, so the matrix gains `go: ['']` and the new legs differ in it. staticcheck and govulncheck moved from
+    `go run pkg@version` in `ci.yml` to `tool` lines in `tools/go.mod`, run with `go tool -modfile`, because
+    Dependabot updates a go.mod and not a `run:` line. The two tools share one module graph, so staticcheck builds
+    against the newer `golang.org/x/tools` that govulncheck needs.

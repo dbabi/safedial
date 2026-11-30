@@ -7,7 +7,8 @@ This page is the one place for test results. The raw logs are in [`results/`](..
 
 | Where | What |
 |---|---|
-| CI, every push and pull request | `go vet` and `go test -race` on Linux amd64 and arm64; gofmt, staticcheck, shellcheck, govulncheck and `hack/docs-lint.sh`; the comparison run |
+| CI, every push and pull request | With Go 1.26.11, the `toolchain` line in `go.mod`: `go vet` and `go test -race` on Linux amd64 and arm64; gofmt, staticcheck, shellcheck, govulncheck and `hack/docs-lint.sh`; the comparison run |
+| CI, the same runs, Linux amd64 only | `go vet`, `go test -race` and the comparison run again, with Go 1.26.0, the oldest Go that `go.mod` allows, and with the newest stable Go |
 | CI, the same runs, Linux amd64 only | `TestIPv4Spellings` again, through glibc's resolver, in a network namespace with only loopback: `SAFEDIAL_SYSTEM_RESOLVER=1` and `GODEBUG=netdns=cgo` |
 | CI, nightly | each fuzz target for 1 hour, with its corpus kept between nights |
 | Apple M5 Pro, macOS 26, Go 1.26.11 | `hack/results.sh`, which wrote everything below |
@@ -38,6 +39,11 @@ The step ran in a network namespace with only loopback, and `/etc/nsswitch.conf`
 No DNS server was in reach: `127.0.0.1.` and `localhost.` failed with `Temporary failure in name resolution` (run 46380339450, Linux amd64, Go 1.26.11).
 The macOS run in `results/` predates the opt-in: its system resolver read `0177.0.0.1` as `177.0.0.1`.
 
+On the test Mac, Go 1.26.0, the oldest Go that `go.mod` allows, passes `go vet`, `go test -race` and the comparison run.
+So does Go 1.27.4, the newest stable Go.
+With the `go` line set to 1.24.0, `go vet`'s stdversion check and the compiler still pass.
+At 1.23, `go vet` fails only on the seven `testing.Loop` calls in `bench_test.go`, which need Go 1.24.
+
 ## Benchmarks
 
 Medians of 5 runs on a shared laptop. Loopback numbers move by tens of percent between runs.
@@ -64,7 +70,7 @@ The log is `results/compare-ssrf.txt`.
 
 ## Regenerate
 
-You need Go 1.26 and shellcheck.
+You need Go 1.26.0 or later, and shellcheck.
 
 ```sh
 hack/results.sh 60s
