@@ -51,7 +51,7 @@ Each entry: what was decided, and why. Newest last.
    refused too, as in agentbox; for a private LAN that changes nothing, for a public one it refuses the neighbours.
 
 10. **`Allow` skips every check, own-address included.** It is the one escape hatch (internal services, loopback test
-    upstreams) and should be obviously total rather than subtly partial.
+    upstreams) and should be obviously total rather than subtly partial. An `OwnAddrs` error still fails the dial (24).
 
 11. **`Transport()` sets `Proxy = nil`.** An environment proxy would resolve the name itself, after the check. A
     caller who sets a proxy back gets the proxy's address checked, not the target's; documented, not prevented.
@@ -126,3 +126,10 @@ Each entry: what was decided, and why. Newest last.
     `/etc/nsswitch.conf` are `files dns` and that nscd isn't running. Only a local run with the variable set may send
     queries, and they carry only the test's spellings. Each lookup has its own 2 s context deadline: `Resolve` never
     reads `Budget`, so the `Budget` the test set limited nothing.
+
+24. **An `OwnAddrs` error fails the dial, even when `Allow` covers every answer** (#37). `Resolve` calls `OwnAddrs`
+    once, before it checks any answer, and a failed call fails it with `safedial: own addresses: <err>`. Calling it
+    only for answers outside `Allow` would save the read on allowed dials. But a broken source would then fail only
+    some dials, and a program whose tests dial only allowed upstreams would not see it. A test pins the error. Other
+    new tests pin three promises that no test checked: `Allow` skips the own-address check (10), each `Resolve` calls
+    `OwnAddrs` once (9), and a ULA NAT64 prefix such as `fd00:64::/96` stays refused as `private` (6).
