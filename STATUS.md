@@ -28,7 +28,7 @@ Regenerate everything: `hack/results.sh 60s` (about 6 minutes).
 ## Next
 
 1. Corpus runners for more SSRF libraries (#4).
-2. Milestone 6: CI on more platforms and Go versions, and Linux evidence (#30 to #32, #34, #37).
+2. Milestone 6: CI on more platforms and Go versions, and Linux evidence (#30 to #32, #34).
 3. Optional `CachedInterfacePrefixes(ttl)` if a caller needs fewer allocations per dial (#35).
 4. An independent review of the address lists (#27).
 

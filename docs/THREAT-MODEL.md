@@ -22,7 +22,7 @@ The goal is that the program never connects to an internal address, a cloud meta
 | IPv4-mapped IPv6 | `::ffff:127.0.0.1` | always refused | corpus, `FuzzCheck` |
 | NAT64 wrapping | `64:ff9b::a9fe:a9fe`, the metadata service through DNS64 | the IPv4 address inside is checked, under configured and discovered prefixes too | corpus, `TestNAT64Prefixes`, `FuzzCheck` |
 | 6to4 and Teredo wrapping | `2002:a9fe:a9fe::1`, `2001::/32` | 6to4 is unwrapped and checked; Teredo is refused | corpus, `FuzzCheck` |
-| The machine's own addresses | its public address reaches a `0.0.0.0` listener; a SLAAC neighbour shares its /64 | the interface addresses are read at each dial | `TestOwnAddresses`, `TestRealInterfaces` |
+| The machine's own addresses | its public address reaches a `0.0.0.0` listener; a SLAAC neighbour shares its /64 | the interface addresses are read at each dial | `TestOwnAddresses`, `TestOwnAddressesPerDial`, `TestRealInterfaces` |
 | Redirect to an internal URL | `302 Location: http://169.254.169.254/` | every hop dials through the same Transport | `TestRedirectChecked` |
 | Proxy bypass | `HTTPS_PROXY` is set, and the proxy resolves the name itself | the Transport uses no proxy | `TestPlainDial` |
 | Inherited TLS hooks | the program set `DialTLSContext` or `TLSNextProto` on `http.DefaultTransport`, so HTTPS would dial around the checks | the Transport is built fresh, not cloned | `TestTransportIgnoresDefaultTransportHooks` |
