@@ -6,11 +6,32 @@ import (
 	"net"
 	"net/netip"
 	"slices"
+	"strings"
 	"testing"
 )
 
+// TestFirst: a server takes the first port in the test range where it can listen, never one outside it, and a full
+// range is an error that names the range.
+func TestFirst(t *testing.T) {
+	busy := 2
+	listen := func(_, addr string) (string, error) {
+		if busy > 0 {
+			busy--
+			return "", errors.New("address already in use")
+		}
+		return addr, nil
+	}
+	if got, err := first("tcp", listen); got != "127.0.0.1:18132" || err != nil {
+		t.Errorf("2 ports busy: %q, %v; want 127.0.0.1:18132", got, err)
+	}
+	busy = 10
+	if _, err := first("udp", listen); err == nil || busy != 0 || !strings.Contains(err.Error(), "127.0.0.1:18130-18139") {
+		t.Errorf("every port busy: %v, with %d not tried; want an error that names the range", err, busy)
+	}
+}
+
 func TestServer(t *testing.T) {
-	s, err := Start("127.0.0.1:18139")
+	s, err := Start()
 	if err != nil {
 		t.Fatal(err)
 	}

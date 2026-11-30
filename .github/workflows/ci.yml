@@ -1,4 +1,4 @@
-# go vet and go test -race on Linux amd64 and arm64, and lint. The test DNS server and upstreams bind 127.0.0.1:18130-18132.
+# go vet and go test -race on Linux amd64 and arm64, and lint. Each test server binds the first free port in 127.0.0.1:18130-18139.
 name: ci
 on:
   push:

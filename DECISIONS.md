@@ -59,9 +59,10 @@ Each entry: what was decided, and why. Newest last.
 12. **No scheme, port or host allowlists.** safeurl does those; they are URL policy, not dialing, and easy to add
     around an `http.Client`. Keeping safedial to the dial keeps the contract small.
 
-13. **Tests run their own DNS server (`internal/dnstest`, ~150 lines, no dependency)** on 127.0.0.1:18130, plus HTTP
-    and TLS upstreams on 18131 and 18132, a fixed range kept clear of other local services. The servers start on first use rather than in
-    TestMain, because fuzz workers re-run the test binary and would collide on the fixed ports.
+13. **Tests run their own DNS server (`internal/dnstest`, ~150 lines, no dependency)**, plus HTTP and TLS upstreams,
+    all on 127.0.0.1 in a fixed range, 18130 to 18139, kept clear of other local services. Each server takes the first
+    free port in the range (35). The servers start on first use rather than in TestMain, because fuzz workers re-run
+    the test binary: with one worker per CPU, they would use up the range.
 
 14. **No VM.** Nothing here needs KVM or a sandbox runtime: the checks are pure functions and the dial tests use
     loopback with `Allow`.
@@ -126,3 +127,14 @@ Each entry: what was decided, and why. Newest last.
     `/etc/nsswitch.conf` are `files dns` and that nscd isn't running. Only a local run with the variable set may send
     queries, and they carry only the test's spellings. Each lookup has its own 2 s context deadline: `Resolve` never
     reads `Budget`, so the `Budget` the test set limited nothing.
+
+35. **Each test server takes the first free port in 18130-18139 when it starts, and the tests read the port from the
+    server** (#34). With one fixed port per server, a second `go test` on the same machine, such as another agent
+    testing another branch, failed with `bind: address already in use`. Ports the kernel picks (`127.0.0.1:0`) would
+    fix that too, but they could be anywhere; the range stays the rule (13). `internal/dnstest` tries the ports in
+    order, for UDP in `Start` and for TCP in `Listen`. The upstreams are `httptest.Server` values on that listener,
+    because `httptest.NewUnstartedServer` first listens on a port the kernel picks. A run holds at most three UDP ports
+    (a DNS server in each of three packages) and three TCP ports (the two upstreams and a refused-port probe), so three
+    runs fit at once. With no port free, the tests fail with an error that names the range.
+    `TestRefusedPortReportsLastError` dials a port it found free and then closed; another run could take it in the
+    microseconds between.

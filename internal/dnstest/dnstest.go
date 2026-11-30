@@ -1,14 +1,20 @@
 // Package dnstest is a tiny authoritative DNS server for tests: A and AAAA answers over UDP on a loopback address,
 // from a table the test fills, with a per-name query count and an optional per-query answer function for rebinding.
 // It answers whatever it is given, so tests can serve every bad answer a hostile name server could.
+//
+// It also holds the test port range. Every test server listens on 127.0.0.1, on the first port from 18130 to 18139
+// that is free when it starts: Start for this DNS server, Listen for a TCP server. Two test runs on one machine then
+// take different ports.
 package dnstest
 
 import (
 	"context"
 	"encoding/binary"
 	"errors"
+	"fmt"
 	"net"
 	"net/netip"
+	"strconv"
 	"strings"
 	"sync"
 )
@@ -33,9 +39,28 @@ type Server struct {
 	done chan struct{}
 }
 
-// Start listens on addr (UDP) and serves until Close.
-func Start(addr string) (*Server, error) {
-	pc, err := net.ListenPacket("udp", addr)
+// The test port range (DECISIONS 13 and 35).
+const firstPort, lastPort = 18130, 18139
+
+// first returns what listen returns for the first port in the test range where it succeeds.
+func first[T any](network string, listen func(network, addr string) (T, error)) (T, error) {
+	var err error
+	for p := firstPort; p <= lastPort; p++ {
+		var l T
+		if l, err = listen(network, net.JoinHostPort("127.0.0.1", strconv.Itoa(p))); err == nil {
+			return l, nil
+		}
+	}
+	var zero T
+	return zero, fmt.Errorf("dnstest: no free %s port in the test range, 127.0.0.1:%d-%d: %w", network, firstPort, lastPort, err)
+}
+
+// Listen listens for TCP on 127.0.0.1, on the first free port in the test range.
+func Listen() (net.Listener, error) { return first("tcp", net.Listen) }
+
+// Start listens for UDP on 127.0.0.1, on the first free port in the test range, and serves until Close.
+func Start() (*Server, error) {
+	pc, err := first("udp", net.ListenPacket)
 	if err != nil {
 		return nil, err
 	}

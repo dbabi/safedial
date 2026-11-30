@@ -54,6 +54,7 @@ The body says why, if the first line doesn't.
 ## Tests
 
 - Tests listen only on 127.0.0.1, ports 18130 to 18139. They start their servers on first use.
+- Each server takes the first free port in that range: `dnstest.Start` for DNS, `dnstest.Listen` for TCP. Read the port from the running server; never hard-code one. Two runs on one machine then take different ports. If all ten ports are busy, the tests fail with an error that names the range.
 - Never connect off the machine. Dial loopback through `Dialer.Allow`, or use a `net.Dialer` whose `ControlContext` refuses the connection.
 - Look names up through the test DNS server, `internal/dnstest`. Then no test sends a packet off the machine.
 - The one exception is a local opt-in. `SAFEDIAL_SYSTEM_RESOLVER=1` makes `TestIPv4Spellings` ask the system resolver too. That resolver may send DNS queries for the test's host spellings to the machine's DNS servers. CI sets it in one Linux step, with `GODEBUG=netdns=cgo`, so that glibc reads the spellings. That step runs in a network namespace with only loopback, so CI sends nothing off the runner.
