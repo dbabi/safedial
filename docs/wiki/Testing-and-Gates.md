@@ -25,7 +25,7 @@ Only a local run with the variable set may send DNS queries off the machine.
 From the run in `results/` (macOS arm64, Go 1.26.11):
 
 - **DNS corpus:** the test DNS server served 77 bad answers, each alone and next to a good answer. Every one was refused, with zero connection attempts (`TestDNSCorpus`).
-- **Rebinding:** a client that checks a name and then dials it by name checked `127.0.0.1`, then dialed `169.254.169.254:18131`. The test stopped that dial before it connected. The pinned dial made one A and one AAAA query and connected to what it checked (`TestRebinding`). The test's log line in `results/test.txt` still says "connected to"; that run predates #38, which fixed the wording.
+- **Rebinding:** a client that checks a name and then dials it by name checked `127.0.0.1`, then dialed `169.254.169.254:18131`. The test stopped that dial before it connected. The pinned dial made one A and one AAAA query and connected to what it checked (`TestRebinding`). The log line in `results/test.txt` comes from an older version of the test and still says "connected to".
 - **Own addresses:** of 16 interface prefixes on the test Mac, 3 pass the static checks; all 3 were refused as own addresses (`TestRealInterfaces`).
 - **Coverage:** 98.1% of statements in the package, 96.6% in the test DNS server.
 - **Fuzzing:** `FuzzCheck`, `FuzzResolve` and `FuzzParseQuery`, 60 seconds each, found nothing.
