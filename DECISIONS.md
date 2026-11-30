@@ -127,7 +127,7 @@ Each entry: what was decided, and why. Newest last.
     queries, and they carry only the test's spellings. Each lookup has its own 2 s context deadline: `Resolve` never
     reads `Budget`, so the `Budget` the test set limited nothing.
 
-27. **`go.mod` asks for Go 1.26.0, develops on 1.26.11, and CI tests both ends** (#30). Since Go 1.21 the `go` line is
+28. **`go.mod` asks for Go 1.26.0, develops on 1.26.11, and CI tests both ends** (#30). Since Go 1.21 the `go` line is
     a minimum: under `GOTOOLCHAIN=local` an older Go refuses the module, and `go get` raises an importer's own `go`
     line to it. So `go 1.26.11` locked out Go 1.26.0 to 1.26.10 and passed a patch-level minimum on to every module
     that imports safedial. The line is now `go 1.26.0`, in `compare/go.mod` too, because every unit leg runs
@@ -143,4 +143,9 @@ Each entry: what was decided, and why. Newest last.
     one, so the matrix gains `go: ['']` and the new legs differ in it. staticcheck and govulncheck moved from
     `go run pkg@version` in `ci.yml` to `tool` lines in `tools/go.mod`, run with `go tool -modfile`, because
     Dependabot updates a go.mod and not a `run:` line. The two tools share one module graph, so staticcheck builds
-    against the newer `golang.org/x/tools` that govulncheck needs.
+    against the newer `golang.org/x/tools` that govulncheck needs. A go.mod alone is not enough. `go mod tidy` marks
+    a `tool` line's module `// indirect`, and Dependabot's version updates skip an indirect requirement unless an
+    `allow` rule sets `dependency-type` to `all` or `indirect`. Support for `tool` lines, dependabot-core issue 12050,
+    is still open. So `/tools` has its own `dependabot.yml` entry, whose `allow` rule names only `honnef.co/go/tools`
+    and `golang.org/x/vuln`. `golang.org/x/tools` and the rest move only as far as those two need, so a version
+    update can't move x/tools alone and break the staticcheck build.

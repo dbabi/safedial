@@ -15,7 +15,7 @@ What works (each backed by a file in `results/`):
   glibc's resolver, in a network namespace with only loopback (DECISIONS 23; the CI result is in Testing and Gates,
   and `results/` predates it until #31).
 - `go.mod` asks for Go 1.26.0 or later and keeps 1.26.11 as its toolchain. CI runs the unit tests on 1.26.0, 1.26.11
-  and the newest stable Go; staticcheck and govulncheck are pinned in `tools/go.mod` (DECISIONS 27; the CI result is in
+  and the newest stable Go; staticcheck and govulncheck are pinned in `tools/go.mod` (DECISIONS 28; the CI result is in
   Testing and Gates). v0.1.0 to v0.2.1 still ask for 1.26.11; the next release carries the change (#36).
 - Fuzz targets: `FuzzCheck`, `FuzzResolve`, `FuzzParseQuery`, 60 s each, clean (`results/fuzz.txt`).
 - Benchmarks and examples (`results/bench.txt`, `results/bench-summary.txt`, `example_test.go`).
