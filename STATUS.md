@@ -13,11 +13,11 @@ What works (each backed by a file in `results/`):
   under `-race`.
 - By default no test sends a packet off the machine. One CI step opts in and runs the IPv4-spelling test through
   glibc's resolver, in a network namespace with only loopback (DECISIONS 23; the CI result is in Testing and Gates,
-  and `results/` predates it until #31).
+  and `results/` predates it until #53).
 - Fuzz targets: `FuzzCheck`, `FuzzResolve`, `FuzzParseQuery`, 60 s each, clean (`results/fuzz.txt`). Every push runs
   their seeds: each corpus address for `FuzzCheck`, and the nightly corpus, committed in each package's
   `testdata/fuzz/`. `FuzzResolve` requires one bad answer, own addresses included, to refuse the name (DECISIONS 25;
-  the CI result is in Testing and Gates, and `results/` predates it until #31).
+  the CI result is in Testing and Gates, and `results/` predates it until #53).
 - Benchmarks and examples (`results/bench.txt`, `results/bench-summary.txt`, `example_test.go`).
 - README threat table and prior-art comparison, with a measured run against code.dny.dev/ssrf
   (`results/compare-ssrf.txt`).
