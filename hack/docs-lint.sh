@@ -47,7 +47,7 @@ check() {
 		[ "$scope" = evidence ] && in=$tmp
 		if [ "$flags" = i ]; then hits=$(LC_ALL=C grep -En -i -e "$re" "$in"); else hits=$(LC_ALL=C grep -En -e "$re" "$in"); fi
 		for n in $(printf '%s\n' "$hits" | cut -d: -f1); do
-			echo "$1:$n: $name"
+			printf '%s:%s: %s\n' "$1" "$n" "$name" # echo would read the backslashes in a Windows path
 			bad=1
 		done
 	done <<EOF
@@ -69,7 +69,7 @@ links() {
 		case $target in http://* | https://* | mailto:* | '#'*) continue ;; esac
 		path=${target%%#*}
 		[ -e "$dir/$path" ] && continue
-		echo "$1:$n: broken-link $target"
+		printf '%s:%s: broken-link %s\n' "$1" "$n" "$target"
 		bad=1
 	done < "$tmp.links"
 	rm -f "$tmp.links"
