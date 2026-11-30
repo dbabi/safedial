@@ -148,3 +148,21 @@ Each entry: what was decided, and why. Newest last.
     after 60 days without activity. GitHub's API can't download a cache entry, so each job also uploads its corpus as
     an artifact. The cache's corpus is committed in each package's `testdata/fuzz/<target>/`, where `go test` runs it
     as seeds too. The committed copy is a snapshot; `fuzz.yml` says how to refresh it from a later run.
+
+26. **The metadata list takes addresses from cloud-init as well as from the providers' docs, and zones stay checked
+    first** (#28). GCP's `fd20:ce::254` (IPv6-only instances), Oracle's `fd00:c1::a9fe:a9fe`, Scaleway's
+    `169.254.42.42` and `fd00:42::42`, and OpenStack's `fe80::a9fe:a9fe` were refused already, as `private` or
+    `link-local`, so a program that logs `errors.Is(err, safedial.Metadata)` missed them. Listing them changes only
+    the reason: no address passes or fails that did not before. Oracle's docs list only `169.254.169.254`; the Oracle
+    IPv6 and Scaleway addresses come from cloud-init's `DataSourceOracle` and `DataSourceScaleway`, which fetch
+    metadata on real instances. Nova's docs reach OpenStack's address with a zone, as `[fe80::a9fe:a9fe%25ens2]`.
+    `classify` still refuses any zone before it reads the list, since a zoned address is scoped to one link whatever
+    it is. So only the zone-less form, the one a DNS answer can carry, is `metadata`, and a corpus case pins the zoned
+    form as `zoned`. #27 reviews the whole list against the providers' docs.
+
+27. **The metadata list stays one list, scanned in order for every address** (#28). So each new entry slows `Check`
+    for every address that is not on the list, not only for metadata addresses. A NAT64 or 6to4 address pays twice:
+    once for itself and once for the IPv4 address inside. Testing and Gates gives the cost of #28's five entries. The
+    laptop could not be made idle, so the code before and after #28 took turns on it, and the other jobs slowed both
+    alike. The cost is small next to a dial, which also reads the interface addresses and connects. A list per
+    address family would shorten each scan; it waits until a caller needs it.

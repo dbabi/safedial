@@ -2,6 +2,7 @@
 
 This page is the one place for test results. The raw logs are in [`results/`](../../results).
 `hack/results.sh` regenerates them, each with the command and the machine at the top.
+The one exception is `bench-check-ab.txt`, which compares two commits and starts with its own script.
 
 ## Where it runs
 
@@ -24,24 +25,25 @@ Only a local run with the variable set may send DNS queries off the machine.
 
 From the run in `results/` (macOS arm64, Go 1.26.11):
 
-- **DNS corpus:** the test DNS server served 77 bad answers, each alone and next to a good answer. Every one was refused, with zero connection attempts (`TestDNSCorpus`).
+- **DNS corpus:** the test DNS server served 82 bad answers, each alone and next to a good answer. Every one was refused, with zero connection attempts (`TestDNSCorpus`).
 - **Rebinding:** a client that checks a name and then dials it by name connected to `169.254.169.254:18131` after checking `127.0.0.1`. The pinned dial made one A and one AAAA query and connected to what it checked (`TestRebinding`).
 - **Own addresses:** of 16 interface prefixes on the test Mac, 3 pass the static checks; all 3 were refused as own addresses (`TestRealInterfaces`).
-- **Coverage:** 98.1% of statements in the package, 96.6% in the test DNS server.
+- **Coverage:** 97.6% of statements in the package, 94.7% in `cmd/safedial` and 96.6% in the test DNS server.
 - **Fuzzing:** `FuzzCheck`, `FuzzResolve` and `FuzzParseQuery`, 60 seconds each, found nothing.
-- **Lint:** gofmt, go vet and shellcheck are clean.
+- **Lint:** gofmt, go vet, shellcheck and `hack/docs-lint.sh` are clean.
 
-On Linux in CI, the same 77 answers were refused.
+On Linux in CI, the same 82 answers were refused (run 46405799694, amd64 and arm64, Go 1.26.11).
 In the `system resolver (glibc)` step, glibc read `127.1`, `0x7f.1`, `0x7f000001`, `2130706433`, `017700000001` and `0177.0.0.1` as `127.0.0.1`.
 safedial refused each one as loopback.
 The step ran in a network namespace with only loopback, and `/etc/nsswitch.conf` listed only `files dns` for hosts.
 No DNS server was in reach: `127.0.0.1.` and `localhost.` failed with `Temporary failure in name resolution` (run 46380339450, Linux amd64, Go 1.26.11).
-The macOS run in `results/` predates the opt-in: its system resolver read `0177.0.0.1` as `177.0.0.1`.
+The macOS run in `results/` leaves `SAFEDIAL_SYSTEM_RESOLVER` unset, so `TestIPv4Spellings` asked only the test DNS server.
+The run in [v0.2.1's `results/`](https://github.com/dbabi/safedial/blob/v0.2.1/results/test.txt) predates the opt-in: macOS's system resolver read `0177.0.0.1` as `177.0.0.1`.
 
 The committed fuzz corpus is the Actions cache's after fuzz runs 46337788607 and 46362906721, at 5 and 10 minutes per target.
 Run 46392646866 exported it: 18 inputs for `FuzzCheck`, 129 for `FuzzResolve` and 110 for `FuzzParseQuery`.
-Every `go test` runs them as seeds, with the 102 corpus addresses for `FuzzCheck` and 6 seeds for `FuzzResolve`.
-On Linux in CI, every seed and committed input passed (run 46394490818, amd64 and arm64, Go 1.26.11).
+Every `go test` runs them as seeds, with the 108 corpus addresses for `FuzzCheck` and 6 seeds for `FuzzResolve`.
+On Linux in CI, every seed and committed input passed (run 46527551991, amd64 and arm64, Go 1.26.11).
 Two throwaway edits to `dial.go` each make `FuzzResolve` fail (macOS arm64, Go 1.26.11).
 Skipping a bad answer instead of refusing the name fails 5 of its 6 seeds and 34 of the 129 committed inputs.
 Dropping the own-address check of a wrapped IPv4 address fails only the NAT64 and 6to4 seeds.
@@ -50,20 +52,31 @@ The `FuzzResolve` of v0.2.1, with 3 seeds and no committed inputs, passes with e
 ## Benchmarks
 
 Medians of 5 runs on a shared laptop. Loopback numbers move by tens of percent between runs.
+This run shared the laptop with other jobs.
 
 | Benchmark | Time | Allocations |
 |---|---|---|
-| `Check`, one address | 41 to 153 ns | 0 or 1 |
-| `InterfacePrefixes` | 17 µs | 230 |
-| TCP dial to loopback, `net.Dialer` | 136 µs | 35 |
-| TCP dial to loopback, safedial | 143 µs | 285 |
+| `Check`, one address | 58 to 211 ns | 0 or 1 |
+| `InterfacePrefixes` | 25 µs | 230 |
+| TCP dial to loopback, `net.Dialer` | 182 µs | 35 |
+| TCP dial to loopback, safedial | 231 µs | 285 |
 
 Most of safedial's per-dial cost is reading the interface addresses. `Dialer.OwnAddrs` can supply a cached list.
 The full table is in `results/bench-summary.txt`.
 
+Every benchmark is slower than in [v0.2.1's run](https://github.com/dbabi/safedial/blob/v0.2.1/results/bench-summary.txt).
+One reason is the other jobs on the laptop: even `net.Dialer`, which runs no safedial code, went from 136 to 182 µs.
+`Check` has a second reason: since #28, it compares each address with 14 metadata entries, not 9.
+A NAT64 or 6to4 address goes through the list twice, once more for the IPv4 address inside.
+`Check` before #28 (`e469354`) and with it (`99eda25`) took turns on the laptop, 20 runs each on one core.
+For the four addresses not on the list, the median rose by 17 to 53 ns, or 15% to 27%.
+The NAT64 address rose the most.
+`fd00:ec2::254` rose by 4 ns: it is on the list, one entry further down than before.
+The log, headed by the script that wrote it, is `results/bench-check-ab.txt`.
+
 ## Prior-art comparison
 
-`compare/` ran the 102-case corpus through `code.dny.dev/ssrf` v0.3.0:
+`compare/` ran the 108-case corpus through `code.dny.dev/ssrf` v0.3.0:
 
 - With its NAT64 option on, it allows 6 NAT64-wrapped addresses that safedial refuses: loopback, private, CGNAT, reserved and two metadata addresses.
 - In both of its settings, it allows Azure's WireServer, `168.63.129.16`.
