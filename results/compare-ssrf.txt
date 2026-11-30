@@ -1,5 +1,5 @@
 $ sh -c cd compare && go run .
-# 2026-11-30T01:46:30Z, Darwin arm64, go version go1.26.11 darwin/arm64
+# 2026-11-30T10:56:39Z, Darwin arm64, go version go1.26.11 darwin/arm64
 
 address                                  safedial         ssrf default  ssrf +NAT64  
 168.63.129.16                            refuse metadata  allow *       allow *      
@@ -13,4 +13,4 @@ address                                  safedial         ssrf default  ssrf +NA
 64:ff9b::808:808                         allow            refuse *      allow        
 2002:808:808::1                          allow            refuse *      refuse *     
 
-102 corpus addresses; rows above are disagreements (*). ssrf default: 4, ssrf +NAT64: 9
+108 corpus addresses; rows above are disagreements (*). ssrf default: 4, ssrf +NAT64: 9

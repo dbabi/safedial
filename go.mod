@@ -1,3 +1,5 @@
 module github.com/dbabi/safedial
 
-go 1.26.11
+go 1.26.0
+
+toolchain go1.26.11
