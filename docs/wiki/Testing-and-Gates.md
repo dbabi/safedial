@@ -8,7 +8,7 @@ The one exception is `bench-check-ab.txt`, which compares two commits and starts
 
 | Where | What |
 |---|---|
-| CI, every push and pull request | With Go 1.26.11, the `toolchain` line in `go.mod`: `go vet` and `go test -race` on Linux amd64 and arm64, macOS arm64 and Windows amd64; gofmt, staticcheck, shellcheck, govulncheck and `hack/docs-lint.sh`; the comparison run |
+| CI, every pull request and push to `main` | With Go 1.26.11, the `toolchain` line in `go.mod`: `go vet` and `go test -race` on Linux amd64 and arm64, macOS arm64 and Windows amd64; gofmt, staticcheck, shellcheck, govulncheck and `hack/docs-lint.sh`, with staticcheck and govulncheck on `compare/` too; the comparison run, which fails when its output differs from `results/compare-ssrf.txt` |
 | CI, the same runs, Linux amd64 only | `go vet`, `go test -race` and the comparison run again, with Go 1.26.0, the oldest Go that `go.mod` allows, and with the newest stable Go |
 | CI, the same runs, Linux only | `TestRealInterfaces` with a dummy interface that holds `81.2.69.10/24` and `2a01:4f8:c010:1234::5/64`, and `SAFEDIAL_MIN_OWN=2`, so the test fails unless it finds 2 addresses that pass the static checks |
 | CI, the same runs, Linux amd64 only | `TestIPv4Spellings` again, through glibc's resolver, in a network namespace with only loopback: `SAFEDIAL_SYSTEM_RESOLVER=1` and `GODEBUG=netdns=cgo` |
@@ -109,6 +109,13 @@ The log, headed by the script that wrote it, is `results/bench-check-ab.txt`.
 - It refuses a few addresses that safedial allows: AS112 `192.31.196.1`, and 6to4 or NAT64 of public addresses.
 
 The log is `results/compare-ssrf.txt`.
+
+In CI, the comparison run printed that log below its 3-line header with no difference (run 46537284539).
+It did so on every unit leg: Go 1.26.11 on Linux amd64 and arm64, macOS arm64 and Windows amd64, and Go 1.26.0 and 1.27.4 on Linux amd64.
+In the same run, staticcheck and govulncheck from `tools/go.mod` were clean on `compare/`.
+On a throwaway branch, one changed verdict in the log made the step fail on Linux amd64 and arm64, and `diff` printed that row (run 46453774738).
+By hand on the test Mac, an edit to the header alone left the step passing.
+An unused function in `compare/main.go` failed staticcheck in `compare/`, and staticcheck from the root passed it.
 
 ## Wiki conversion
 

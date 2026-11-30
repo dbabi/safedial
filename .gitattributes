@@ -1,3 +1,5 @@
 # Shell scripts keep LF line endings on every checkout. Git for Windows writes CRLF by default, and sh then reads
 # set -u<CR> and stops. hack/docs_lint_test.go runs hack/docs-lint.sh under dash, on Windows too.
 *.sh text eol=lf
+# ci.yml's compare step diffs compare/'s output with results/compare-ssrf.txt byte for byte, on Windows too.
+results/*.txt text eol=lf

@@ -28,14 +28,15 @@ What works (each backed by a file in `results/`):
 - Benchmarks and examples (`results/bench.txt`, `results/bench-summary.txt`, `example_test.go`).
   `results/bench-check-ab.txt` measures what #28's longer metadata list costs `Check` (DECISIONS 27).
 - README threat table and prior-art comparison, with a measured run against code.dny.dev/ssrf
-  (`results/compare-ssrf.txt`).
+  (`results/compare-ssrf.txt`). CI fails when the run's output drifts from that file, and runs staticcheck and
+  govulncheck on `compare/` too (DECISIONS 31; the CI result is in Testing and Gates).
 - gofmt, go vet, shellcheck and docs-lint clean; coverage 97.6%.
 
 Regenerate everything: `hack/results.sh 60s` (about 6 minutes).
 
 ## Next
 
-1. Corpus runners for more SSRF libraries (#4).
+1. Corpus runners for more SSRF libraries, each `results/` file under the compare step's drift check (#4).
 2. Milestone 6: Linux evidence (#31, #34).
 3. Optional `CachedInterfacePrefixes(ttl)` if a caller needs fewer allocations per dial (#35).
 4. An independent review of the address lists (#27).

@@ -227,3 +227,19 @@ Each entry: what was decided, and why. Newest last.
     brackets, a space follows the `(` or a title follows the target. No page has such a link today; the test fails on
     each kind. A link in a code block to a missing file that is not a wiki page still passes: the script turns it into a
     github.com URL, and nothing checks that URL.
+
+31. **CI fails when the comparison drifts from `results/compare-ssrf.txt`, and lints and scans `compare/`** (#26).
+    `compare/main.go` exits 0 whatever it prints. So a Dependabot pull request that moved `code.dny.dev/ssrf` to a
+    version with other verdicts would pass CI, and the file and the prior-art comparison in Testing and Gates would go
+    stale. The compare step now pipes `go run .` into `diff` against the file below its 3 header lines.
+    `hack/results.sh` writes those: the command; the date, machine and Go version, which differ on every run; then a
+    blank line. The rest is a pure function of the corpus and the two checks, so every unit leg must print the same
+    bytes. Git for Windows checks text files out with CRLF line endings, so `.gitattributes` keeps `results/*.txt` at
+    LF, as it keeps shell scripts. `shell: bash` runs the step with pipefail, so a `go run` that fails fails the step
+    too. A pull request that changes a verdict now rewrites the file, and so does one that adds a corpus case, since
+    the summary line counts the cases. `./...` stops at a nested module's `go.mod`, so the lint job's staticcheck and
+    govulncheck saw only the root module, which has no dependencies. Two more steps run them with
+    `working-directory: compare`, in the one module with a third-party dependency. They build the tools from
+    `tools/go.mod`, as the root steps do (DECISIONS 28). `-modfile` applies only to that build: each tool loads
+    `compare/`'s packages with `compare/go.mod`. #4's runners add a `diff` line to the step for each `results/` file
+    they write.

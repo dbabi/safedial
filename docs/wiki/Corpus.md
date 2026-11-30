@@ -36,3 +36,6 @@ cd compare && go run .
 ```
 
 To add a library, add a column there. Keep it to checks that need no network.
+
+CI runs it on every pull request and every push to `main`. The step fails when the output differs from `results/compare-ssrf.txt` below the file's 3-line header.
+So a pull request that adds a case or changes a verdict also rewrites that file. `hack/results.sh` rewrites it, with the rest of `results/`.

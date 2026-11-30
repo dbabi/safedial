@@ -134,7 +134,7 @@ Report security problems as [SECURITY.md](SECURITY.md) says.
 1. **Checks and pinned dialing — done.** Released as v0.1.0.
 2. **Repository in the agentbox style — in progress.** The social preview waits on the owner.
 3. **Command-line tool — done.** Released as v0.2.0.
-4. **Corpus runners — next.**
+4. **Corpus runners — in progress.** CI checks the comparison against `results/`.
 5. **Independent review — in progress.** The metadata list names five more addresses, from GCP, Oracle, Scaleway and OpenStack.
 6. **Hardening and evidence on every platform — in progress.** The `Transport()` fix shipped in v0.2.1.
 
