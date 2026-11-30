@@ -15,7 +15,7 @@
 SSRF-safe, rebinding-safe dialing for Go: resolve once, check every answer, dial exactly the checked addresses.
 
 > [!WARNING]
-> **v0.** Only its author has reviewed it. It is tested on macOS and in CI on Linux, but nobody runs it in production yet.
+> **v0.** Only its author has reviewed it. It is tested in CI on Linux, macOS and Windows, but nobody runs it in production yet.
 
 [Getting started][gs] · [Checks][checks] · [Threat model][tm] · [Prior art][prior] · [Roadmap][road] · [Wiki][wiki]
 

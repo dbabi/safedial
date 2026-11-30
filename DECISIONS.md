@@ -126,3 +126,19 @@ Each entry: what was decided, and why. Newest last.
     `/etc/nsswitch.conf` are `files dns` and that nscd isn't running. Only a local run with the variable set may send
     queries, and they carry only the test's spellings. Each lookup has its own 2 s context deadline: `Resolve` never
     reads `Budget`, so the `Budget` the test set limited nothing.
+
+29. **CI runs the unit tests on macOS and Windows too, and on Linux `TestRealInterfaces` gets global addresses to
+    refuse** (#32). The platforms differ where safedial cares: resolvers read IPv4 spellings differently, and interface
+    lists differ. The `unit` matrix adds `macos-26` and `windows-2025`, pinned to an OS version like the Ubuntu labels,
+    so a new OS version comes in a pull request, not when GitHub moves a `-latest` label. `test` still needs every leg,
+    so the ruleset, which requires only `test` and `lint`, needs no change. On Windows, Go's `syscall.ECONNREFUSED` is
+    an invented errno that no connect returns, so `TestRefusedPortReportsLastError` matches `WSAECONNREFUSED`, 10061,
+    there. The standard library has no name for it, and `golang.org/x/sys` would be safedial's first dependency. No
+    interface address on the runners passes the static checks, so `TestRealInterfaces` checked nothing in CI and still
+    passed. Now both Linux legs add a dummy interface with `81.2.69.10/24` and `2a01:4f8:c010:1234::5/64`, the networks
+    `TestOwnAddresses` uses, and set `SAFEDIAL_MIN_OWN=2`. The test fails when fewer addresses pass the static checks
+    than that. With no minimum and no passing address, it skips and says why. The addresses are public: the static
+    checks refuse the documentation ranges before the own-address check ever sees them. For each passing address, the
+    test also checks that a neighbour in its network is refused as `own-prefix`, counting an IPv6 network as at least
+    its /64, as `ownCheck` does. That half of `ownCheck` had never run on real interface data. The test only resolves IP
+    literals, so it connects nowhere, and a dummy interface drops whatever is routed to it.

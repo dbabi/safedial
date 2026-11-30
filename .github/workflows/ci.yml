@@ -1,4 +1,5 @@
-# go vet and go test -race on Linux amd64 and arm64, and lint. The test DNS server and upstreams bind 127.0.0.1:18130-18132.
+# go vet and go test -race on Linux amd64 and arm64, macOS arm64 and Windows amd64, and lint. The test DNS server and
+# upstreams bind 127.0.0.1:18130-18132.
 name: ci
 on:
   push:
@@ -13,7 +14,7 @@ jobs:
   unit:
     strategy:
       fail-fast: false
-      matrix: {os: [ubuntu-26.04, ubuntu-26.04-arm]}
+      matrix: {os: [ubuntu-26.04, ubuntu-26.04-arm, macos-26, windows-2025]}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -21,6 +22,17 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with: {go-version-file: go.mod}
       - run: go vet ./...
+      # The runners' own addresses are private or link-local, so TestRealInterfaces would have none to refuse. A dummy
+      # interface gets a public IPv4 /24 and a global IPv6 /64, the ones TestOwnAddresses uses. With SAFEDIAL_MIN_OWN=2
+      # the test fails unless it finds both. A dummy interface drops every packet sent to it: nothing leaves the runner.
+      - name: global addresses on a dummy interface
+        if: runner.os == 'Linux'
+        run: |
+          sudo ip link add safedial0 type dummy
+          sudo ip link set safedial0 up
+          sudo ip addr add 81.2.69.10/24 dev safedial0
+          sudo ip addr add 2a01:4f8:c010:1234::5/64 dev safedial0
+          echo SAFEDIAL_MIN_OWN=2 >> "$GITHUB_ENV"
       # -count=1, so a cached pass is not a run; -v keeps the corpus, rebinding and interface counts in the log
       - name: go test -race
         run: go test -race -count=1 -v ./...
