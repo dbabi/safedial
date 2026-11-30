@@ -39,8 +39,10 @@ The step ran in a network namespace with only loopback, and `/etc/nsswitch.conf`
 No DNS server was in reach: `127.0.0.1.` and `localhost.` failed with `Temporary failure in name resolution` (run 46380339450, Linux amd64, Go 1.26.11).
 The macOS run in `results/` predates the opt-in: its system resolver read `0177.0.0.1` as `177.0.0.1`.
 
-On the test Mac, Go 1.26.0, the oldest Go that `go.mod` allows, passes `go vet`, `go test -race` and the comparison run.
-So does Go 1.27.4, the newest stable Go.
+In CI, Go 1.26.0 and Go 1.27.4, the newest stable Go, ran on Linux amd64 (run 46417817303).
+Both passed `go vet`, `go test -race`, the `system resolver (glibc)` step and the comparison run.
+The lint job in that run took staticcheck and govulncheck from `tools/go.mod`, and both were clean.
+On the test Mac, Go 1.26.0 and Go 1.27.4 pass `go vet`, `go test -race` and the comparison run too.
 With the `go` line set to 1.24.0, `go vet`'s stdversion check and the compiler still pass.
 At 1.23, `go vet` fails only on the seven `testing.Loop` calls in `bench_test.go`, which need Go 1.24.
 
