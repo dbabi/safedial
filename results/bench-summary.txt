@@ -1,0 +1,15 @@
+$ median of the 5 runs in results/bench.txt (shared M5 Pro laptop; loopback numbers are noisy)
+
+BenchmarkCheck/8.8.8.8                              88 ns/op      0 B/op    0 allocs/op
+BenchmarkCheck/192.168.1.1                          75 ns/op     80 B/op    1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111                 77 ns/op      0 B/op    0 allocs/op
+BenchmarkCheck/64:ff9b::808:808                    153 ns/op      0 B/op    0 allocs/op
+BenchmarkCheck/fd00:ec2::254                        41 ns/op     80 B/op    1 allocs/op
+BenchmarkInterfacePrefixes                       17347 ns/op  21272 B/op  230 allocs/op
+BenchmarkResolve/net.Resolver                   346146 ns/op   9372 B/op  126 allocs/op
+BenchmarkResolve/safedial                       549779 ns/op  30700 B/op  358 allocs/op
+BenchmarkResolve/safedial-no-own                486798 ns/op   9428 B/op  128 allocs/op
+BenchmarkDial/net.Dialer                        135561 ns/op   2026 B/op   35 allocs/op
+BenchmarkDial/safedial                          143078 ns/op  25104 B/op  285 allocs/op
+BenchmarkHTTPGet/net/http                       377963 ns/op  25633 B/op  213 allocs/op
+BenchmarkHTTPGet/safedial                       549624 ns/op  49016 B/op  467 allocs/op
