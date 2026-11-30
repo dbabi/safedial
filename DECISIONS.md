@@ -133,7 +133,10 @@ Each entry: what was decided, and why. Newest last.
     so a new OS version comes in a pull request, not when GitHub moves a `-latest` label. `test` still needs every leg,
     so the ruleset, which requires only `test` and `lint`, needs no change. On Windows, Go's `syscall.ECONNREFUSED` is
     an invented errno that no connect returns, so `TestRefusedPortReportsLastError` matches `WSAECONNREFUSED`, 10061,
-    there. The standard library has no name for it, and `golang.org/x/sys` would be safedial's first dependency. No
+    there. The standard library has no name for it, and `golang.org/x/sys` would be safedial's first dependency. Git for
+    Windows checks text files out with CRLF line endings by default. dash then reads `set -u` with a carriage return and
+    stops with status 2, so both docs-lint tests failed on the first Windows run. `.gitattributes` keeps shell scripts
+    at LF on every checkout. The Markdown files stay CRLF there, and `docs-lint.sh` reads them as it reads LF. No
     interface address on the runners passes the static checks, so `TestRealInterfaces` checked nothing in CI and still
     passed. Now both Linux legs add a dummy interface with `81.2.69.10/24` and `2a01:4f8:c010:1234::5/64`, the networks
     `TestOwnAddresses` uses, and set `SAFEDIAL_MIN_OWN=2`. The test fails when fewer addresses pass the static checks
