@@ -71,7 +71,8 @@ Each entry: what was decided, and why. Newest last.
     SYN went to 177.0.0.1:18131 and timed out. Fixed the same hour: that test now only resolves, through a dialer
     whose `ControlContext` refuses every connection, and every other test either uses that dialer or dials loopback
     through `Allow`. The macOS reading is itself a finding: a URL validator using inet_aton semantics and a resolver
-    using macOS's would disagree.
+    using macOS's would disagree. Resolving still sent DNS queries off the machine, so the test's system-resolver half
+    is now opt-in (23).
 
 16. **Connection benchmarks are capped and close with RST.** The first uncapped run exhausted the shared Mac's
     ephemeral ports with TIME_WAIT sockets for a few seconds. They now run 2000 iterations and set `SO_LINGER 0`.
@@ -111,3 +112,17 @@ Each entry: what was decided, and why. Newest last.
     #20, #25) that name the commit or release. A bug found after its milestone closed goes to an open milestone. A
     security fix starts from a draft advisory instead of a public issue (#10, #40). GitHub's default `bug`,
     `documentation` and `enhancement` labels were deleted: the `type/*` labels cover them, and agentbox has none.
+
+23. **`TestIPv4Spellings` asks the system resolver only when `SAFEDIAL_SYSTEM_RESOLVER=1`** (#29). The system
+    resolver is the point of the test, but it sends the names it can't parse to the machine's DNS servers: `127.0.0.1.`
+    on macOS, `0x7f.1` and `0x7f000001` from Go's own resolver on Linux. In CI they leave the runner, through its stub
+    resolver or straight to the cloud's DNS server. So by default the test resolves through the test DNS server alone,
+    and no test sends a packet off the machine. One CI step, on Linux amd64, sets the variable and
+    `GODEBUG=netdns=cgo`. glibc then reads the spellings, where Go's own resolver read them in CI before, and the step
+    fails unless `127.1` is refused as loopback. That step runs the test binary in a network namespace with only
+    loopback, so CI sends nothing off the runner either. The check needs no network: glibc reads the numeric spellings
+    with inet_aton before any DNS lookup, and the names it can't read fail as DNS errors, which the test accepts. A
+    daemon's Unix socket would reach past the namespace, so the step first checks that the hosts modules in
+    `/etc/nsswitch.conf` are `files dns` and that nscd isn't running. Only a local run with the variable set may send
+    queries, and they carry only the test's spellings. Each lookup has its own 2 s context deadline: `Resolve` never
+    reads `Budget`, so the `Budget` the test set limited nothing.

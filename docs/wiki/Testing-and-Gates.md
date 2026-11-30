@@ -8,10 +8,17 @@ This page is the one place for test results. The raw logs are in [`results/`](..
 | Where | What |
 |---|---|
 | CI, every push and pull request | `go vet` and `go test -race` on Linux amd64 and arm64; gofmt, staticcheck, shellcheck, govulncheck and `hack/docs-lint.sh`; the comparison run |
+| CI, the same runs, Linux amd64 only | `TestIPv4Spellings` again, through glibc's resolver, in a network namespace with only loopback: `SAFEDIAL_SYSTEM_RESOLVER=1` and `GODEBUG=netdns=cgo` |
 | CI, nightly | each fuzz target for 1 hour, with its corpus kept between nights |
 | Apple M5 Pro, macOS 26, Go 1.26.11 | `hack/results.sh`, which wrote everything below |
 
 All tests listen only on 127.0.0.1, ports 18130 to 18139, and never connect off the machine.
+By default they send nothing off it: every DNS query goes to the test DNS server.
+With `SAFEDIAL_SYSTEM_RESOLVER=1`, `TestIPv4Spellings` also asks the system resolver.
+That resolver may send DNS queries for the test's host spellings to the machine's DNS servers.
+In CI, only the step `system resolver (glibc)` sets it, on Linux amd64.
+That step runs in a network namespace with only loopback, so CI sends nothing off the runner.
+Only a local run with the variable set may send DNS queries off the machine.
 
 ## Results
 
@@ -24,7 +31,12 @@ From the run in `results/` (macOS arm64, Go 1.26.11):
 - **Fuzzing:** `FuzzCheck`, `FuzzResolve` and `FuzzParseQuery`, 60 seconds each, found nothing.
 - **Lint:** gofmt, go vet and shellcheck are clean.
 
-On Linux in CI, the same 77 answers were refused. Go's resolver there answers no such host for `0177.0.0.1`.
+On Linux in CI, the same 77 answers were refused.
+In the `system resolver (glibc)` step, glibc read `127.1`, `0x7f.1`, `0x7f000001`, `2130706433`, `017700000001` and `0177.0.0.1` as `127.0.0.1`.
+safedial refused each one as loopback.
+The step ran in a network namespace with only loopback, and `/etc/nsswitch.conf` listed only `files dns` for hosts.
+No DNS server was in reach: `127.0.0.1.` and `localhost.` failed with `Temporary failure in name resolution` (run 46380339450, Linux amd64, Go 1.26.11).
+The macOS run in `results/` predates the opt-in: its system resolver read `0177.0.0.1` as `177.0.0.1`.
 
 ## Benchmarks
 
