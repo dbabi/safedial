@@ -62,6 +62,12 @@ The full table is in `results/bench-summary.txt`.
 
 The log is `results/compare-ssrf.txt`.
 
+In CI, the comparison run printed that log below its 3-line header with no difference, on Linux amd64 and arm64 (run 46453768749, Go 1.26.11).
+In the same run, staticcheck and govulncheck were clean on `compare/`.
+On a throwaway branch, one changed verdict in the log made the step fail on both legs, and `diff` printed that row (run 46453774738).
+By hand on the test Mac, an edit to the header alone left the step passing.
+An unused function in `compare/main.go` failed staticcheck in `compare/`, and staticcheck from the root passed it.
+
 ## Regenerate
 
 You need Go 1.26 and shellcheck.
