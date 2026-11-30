@@ -43,7 +43,7 @@ The run in [v0.2.1's `results/`](https://github.com/dbabi/safedial/blob/v0.2.1/r
 The committed fuzz corpus is the Actions cache's after fuzz runs 46337788607 and 46362906721, at 5 and 10 minutes per target.
 Run 46392646866 exported it: 18 inputs for `FuzzCheck`, 129 for `FuzzResolve` and 110 for `FuzzParseQuery`.
 Every `go test` runs them as seeds, with the 108 corpus addresses for `FuzzCheck` and 6 seeds for `FuzzResolve`.
-On Linux in CI, every seed and committed input passed (run 46394490818, amd64 and arm64, Go 1.26.11).
+On Linux in CI, every seed and committed input passed (run 46527551991, amd64 and arm64, Go 1.26.11).
 Two throwaway edits to `dial.go` each make `FuzzResolve` fail (macOS arm64, Go 1.26.11).
 Skipping a bad answer instead of refusing the name fails 5 of its 6 seeds and 34 of the 129 committed inputs.
 Dropping the own-address check of a wrapped IPv4 address fails only the NAT64 and 6to4 seeds.
