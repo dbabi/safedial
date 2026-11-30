@@ -1,0 +1,73 @@
+# Getting started
+
+You need Go 1.26 or later.
+
+```sh
+go get github.com/dbabi/safedial@latest
+```
+
+## An HTTP client
+
+```go
+d := &safedial.Dialer{}
+client := &http.Client{Transport: d.Transport()}
+```
+
+`Transport()` returns a clone of `http.DefaultTransport` with two changes.
+Every connection dials through `d.DialContext`, and it uses no proxy.
+Redirects dial through the same Transport, so each hop is checked.
+Set timeouts, TLS settings and redirect rules on the Transport and the client as usual.
+
+## A dial function
+
+`d.DialContext` and `d.Dial` have `net.Dialer`'s signatures.
+Use them for database drivers, gRPC, SMTP or anything else that takes a dial function.
+The networks are `tcp`, `tcp4`, `tcp6`, `udp`, `udp4` and `udp6`.
+
+## Checks without a connection
+
+- `safedial.Check(addr)` runs the static checks on one address. It does not know the machine's own addresses.
+- `d.Resolve(ctx, "tcp", host)` resolves and checks a name, and returns the addresses a dial would use. A firewall can pin the same set.
+
+## Options
+
+All fields are optional. The zero `Dialer` is ready to use.
+
+| Field | Default | What it does |
+|---|---|---|
+| `Resolver` | `net.DefaultResolver` | Looks names up. Any type with `LookupNetIP` works. |
+| `Dialer` | a zero `net.Dialer` | Makes each connection, always to an IP literal. Its `KeepAlive`, `LocalAddr` and `Control` apply. |
+| `Budget` | 10 s | Time for one dial, lookup included. Each address gets an even share of what is left. |
+| `Allow` | none | Prefixes that skip every check, such as a known internal service. Keep it narrow. |
+| `NAT64Prefixes` | none | The network's own NAT64 prefixes. `64:ff9b::/96` is always unwrapped. |
+| `OwnAddrs` | `InterfacePrefixes` | Lists the machine's addresses. It is called at each dial. |
+
+On an IPv6-only network with DNS64, find the network's prefixes once at start:
+
+```go
+prefixes, err := safedial.DiscoverNAT64(ctx, nil)
+if err != nil {
+	return err
+}
+d := &safedial.Dialer{NAT64Prefixes: prefixes}
+```
+
+## Errors
+
+| Error | When |
+|---|---|
+| `*safedial.RefusedError` | An answer failed a check. `Reason` says why; `Inner` and `InnerReason` describe a wrapped IPv4 address. |
+| `*safedial.DialError` | Every checked address failed to connect. `Err` is the last failure. |
+| `safedial.ErrNoAddress` | The name has no address of the network's family. |
+| `safedial.ErrNetwork` | The network is not one of the six above. |
+
+Each `Reason` is an error, so `errors.Is` matches it:
+
+```go
+if errors.Is(err, safedial.Metadata) {
+	log.Printf("blocked a metadata fetch: %v", err)
+}
+```
+
+For `64:ff9b::7f00:1`, both `errors.Is(err, safedial.NAT64)` and `errors.Is(err, safedial.Loopback)` are true.
+The reasons are listed in [Checks](Checks.md).

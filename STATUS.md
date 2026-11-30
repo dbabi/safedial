@@ -15,7 +15,7 @@ What works (each backed by a file in `results/`):
   (`results/compare-ssrf.txt`).
 - gofmt, go vet, shellcheck clean; coverage 98.1%.
 
-Regenerate everything: `scripts/results.sh 60s` (about 6 minutes).
+Regenerate everything: `hack/results.sh 60s` (about 6 minutes).
 
 ## Next
 

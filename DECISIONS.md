@@ -79,3 +79,9 @@ Each entry: what was decided, and why. Newest last.
 17. **The corpus is data (`testdata/corpus.json`)**, with reason names and inner addresses, so other libraries can run
     it; `compare/` already does for code.dny.dev/ssrf (pure function, no network). safeurl's check is unexported and
     only reachable by dialing, so it is compared from its source, not run.
+
+18. **The repository follows agentbox's GitHub layout and docs standard** (#1). The README keeps the standard's order
+    and stands alone; the full threat table is in `docs/THREAT-MODEL.md`; range lists, options and comparisons are in
+    `docs/wiki/`, mirrored to the GitHub wiki; every number lives in `docs/wiki/Testing-and-Gates.md`, so a rerun
+    changes one page. `hack/docs-lint.sh` and `hack/wiki-sync.py` are agentbox's, with safedial's file list and the
+    private-path rule widened to `/Volumes/` and `/home/`. Scripts moved from `scripts/` to `hack/` to match.

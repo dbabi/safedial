@@ -10,5 +10,5 @@ through and should refuse counts.
 1. Open the repository's **Security** tab.
 2. Choose **Report a vulnerability**, or go straight to `https://github.com/dbabi/safedial/security/advisories/new`.
 
-What safedial refuses, what it defends against and what is out of scope are in the README's
-[threat table](README.md#threat-table). A report that finds a way past one of the stated limits is still welcome.
+What safedial refuses, what it defends against and what is out of scope are in
+[docs/THREAT-MODEL.md](docs/THREAT-MODEL.md). A report that finds a way past one of the stated limits is still welcome.
