@@ -51,7 +51,7 @@ Each entry: what was decided, and why. Newest last.
    refused too, as in agentbox; for a private LAN that changes nothing, for a public one it refuses the neighbours.
 
 10. **`Allow` skips every check, own-address included.** It is the one escape hatch (internal services, loopback test
-    upstreams) and should be obviously total rather than subtly partial.
+    upstreams) and should be obviously total rather than subtly partial. An `OwnAddrs` error still fails the dial (24).
 
 11. **`Transport()` sets `Proxy = nil`.** An environment proxy would resolve the name itself, after the check. A
     caller who sets a proxy back gets the proxy's address checked, not the target's; documented, not prevented.
@@ -126,6 +126,28 @@ Each entry: what was decided, and why. Newest last.
     `/etc/nsswitch.conf` are `files dns` and that nscd isn't running. Only a local run with the variable set may send
     queries, and they carry only the test's spellings. Each lookup has its own 2 s context deadline: `Resolve` never
     reads `Budget`, so the `Budget` the test set limited nothing.
+
+24. **An `OwnAddrs` error fails the dial, even when `Allow` covers every answer** (#37). `Resolve` calls `OwnAddrs`
+    once, before it checks any answer, and a failed call fails it with `safedial: own addresses: <err>`. Calling it
+    only for answers outside `Allow` would save the read on allowed dials. But a broken source would then fail only
+    some dials, and a program whose tests dial only allowed upstreams would not see it. A test pins the error. Other
+    new tests pin three promises that no test checked: `Allow` skips the own-address check (10), each `Resolve` calls
+    `OwnAddrs` once (9), and a ULA NAT64 prefix such as `fd00:64::/96` stays refused as `private`, as the
+    `Dialer.NAT64Prefixes` doc and the Checks page say.
+
+25. **The fuzz targets check the corpus on every push, and their nightly corpus is committed** (#33). `go test` runs
+    each fuzz target on its seeds, so the seeds are what every push checks. `FuzzCheck` takes every corpus address as
+    a seed, so its wrapping checks, which `TestCheckCorpus` lacks, cover each IPv4 case. `FuzzResolve` holds
+    `Resolve` to its doc comment. An answer that fails `Check`, is an own address, or wraps one through NAT64 or 6to4
+    must refuse the name, with a `*RefusedError` for the first such answer. Otherwise `Resolve` returns every answer, in
+    order, without duplicates. Before, it checked only what `Resolve` returned, so a `Resolve` that skipped a bad answer
+    instead of refusing the name passed, and so did one that skipped the own-address check of a wrapped address. Its
+    seeds pair `8.8.8.8` with an address in the own prefix, and with NAT64 and 6to4 of an own address: no input in the
+    nightly corpus fails when that inner check is dropped (Testing and Gates). The nightly jobs keep their corpus in
+    the Actions cache, which drops an entry unused for 7 days, and GitHub turns a public repository's schedules off
+    after 60 days without activity. GitHub's API can't download a cache entry, so each job also uploads its corpus as
+    an artifact. The cache's corpus is committed in each package's `testdata/fuzz/<target>/`, where `go test` runs it
+    as seeds too. The committed copy is a snapshot; `fuzz.yml` says how to refresh it from a later run.
 
 26. **The metadata list takes addresses from cloud-init as well as from the providers' docs, and zones stay checked
     first** (#28). GCP's `fd20:ce::254` (IPv6-only instances), Oracle's `fd00:c1::a9fe:a9fe`, Scaleway's

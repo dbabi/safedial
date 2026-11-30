@@ -10,7 +10,7 @@ The one exception is `bench-check-ab.txt`, which compares two commits and starts
 |---|---|
 | CI, every push and pull request | `go vet` and `go test -race` on Linux amd64 and arm64; gofmt, staticcheck, shellcheck, govulncheck and `hack/docs-lint.sh`; the comparison run |
 | CI, the same runs, Linux amd64 only | `TestIPv4Spellings` again, through glibc's resolver, in a network namespace with only loopback: `SAFEDIAL_SYSTEM_RESOLVER=1` and `GODEBUG=netdns=cgo` |
-| CI, nightly | each fuzz target for 1 hour, with its corpus kept between nights |
+| CI, nightly | each fuzz target for 1 hour, with its corpus kept between nights in the Actions cache, and a copy committed in the package's `testdata/fuzz/<target>/` |
 | Apple M5 Pro, macOS 26, Go 1.26.11 | `hack/results.sh`, which wrote everything below |
 
 All tests listen only on 127.0.0.1, ports 18130 to 18139, and never connect off the machine.
@@ -39,6 +39,15 @@ The step ran in a network namespace with only loopback, and `/etc/nsswitch.conf`
 No DNS server was in reach: `127.0.0.1.` and `localhost.` failed with `Temporary failure in name resolution` (run 46380339450, Linux amd64, Go 1.26.11).
 The macOS run in `results/` leaves `SAFEDIAL_SYSTEM_RESOLVER` unset, so `TestIPv4Spellings` asked only the test DNS server.
 The run in [v0.2.1's `results/`](https://github.com/dbabi/safedial/blob/v0.2.1/results/test.txt) predates the opt-in: macOS's system resolver read `0177.0.0.1` as `177.0.0.1`.
+
+The committed fuzz corpus is the Actions cache's after fuzz runs 46337788607 and 46362906721, at 5 and 10 minutes per target.
+Run 46392646866 exported it: 18 inputs for `FuzzCheck`, 129 for `FuzzResolve` and 110 for `FuzzParseQuery`.
+Every `go test` runs them as seeds, with the 102 corpus addresses for `FuzzCheck` and 6 seeds for `FuzzResolve`.
+On Linux in CI, every seed and committed input passed (run 46394490818, amd64 and arm64, Go 1.26.11).
+Two throwaway edits to `dial.go` each make `FuzzResolve` fail (macOS arm64, Go 1.26.11).
+Skipping a bad answer instead of refusing the name fails 5 of its 6 seeds and 34 of the 129 committed inputs.
+Dropping the own-address check of a wrapped IPv4 address fails only the NAT64 and 6to4 seeds.
+The `FuzzResolve` of v0.2.1, with 3 seeds and no committed inputs, passes with either edit.
 
 ## Benchmarks
 
