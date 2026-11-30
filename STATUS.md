@@ -5,7 +5,7 @@ Updated 2026-11-30.
 ## v0: done
 
 What works (each backed by a file in `results/`):
-- `Dialer` (DialContext, Dial, Resolve, Transport), `Check`, `DiscoverNAT64`, typed `Reason` errors.
+- `Dialer` (DialContext, Dial, Resolve, Transport; v0.2.1 builds the Transport fresh, see DECISIONS 21), `Check`, `DiscoverNAT64`, typed `Reason` errors.
 - `safedial check` (cmd/safedial): per-answer verdicts, JSON, exit codes; never connects.
 - The repository follows agentbox's GitHub layout and docs standard; Pin, the mascot.
 - Test DNS server serving the 102-address corpus: all 77 bad DNS answers refused, 0 connection attempts
@@ -22,9 +22,12 @@ Regenerate everything: `hack/results.sh 60s` (about 6 minutes).
 ## Next
 
 1. Corpus runners for more SSRF libraries (#4).
-2. Optional `CachedInterfacePrefixes(ttl)` if a caller needs fewer allocations per dial.
-3. An independent review of the address lists.
+2. Milestone 6: CI on more platforms and Go versions, and Linux evidence (#29 to #34, #37).
+3. Optional `CachedInterfacePrefixes(ttl)` if a caller needs fewer allocations per dial (#35).
+4. An independent review of the address lists (#27).
+
+Every piece of work has an issue on the board, the GitHub project "safedial". Milestones carry the gates.
 
 ## Blocked
 
-- #5 and #6 need the owner: upload the social preview, and save the wiki's first page.
+- The owner: upload the social preview (#5), save the wiki's first page (#6), turn on the board's workflows (#23), publish the advisory (#40).
