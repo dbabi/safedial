@@ -233,11 +233,13 @@ Each entry: what was decided, and why. Newest last.
     version with other verdicts would pass CI, and the file and the prior-art comparison in Testing and Gates would go
     stale. The compare step now pipes `go run .` into `diff` against the file below its 3 header lines.
     `hack/results.sh` writes those: the command; the date, machine and Go version, which differ on every run; then a
-    blank line. The rest is a pure function of the corpus and the two checks, so both legs must print the same bytes.
-    `shell: bash` runs the step with pipefail, so a `go run` that fails fails the step too. A pull request that
-    changes a verdict now rewrites the file, and so does one that adds a corpus case, since the summary line counts
-    the cases. `./...` stops at a nested module's `go.mod`, so the lint job's staticcheck and govulncheck saw only the
-    root module, which has no dependencies. Two more steps run them with `working-directory: compare`, in the one
-    module with a third-party dependency. They build the tools from `tools/go.mod`, as the root steps do
-    (DECISIONS 28). `-modfile` applies only to that build: each tool loads `compare/`'s packages with
-    `compare/go.mod`. #4's runners add a `diff` line to the step for each `results/` file they write.
+    blank line. The rest is a pure function of the corpus and the two checks, so every unit leg must print the same
+    bytes. Git for Windows checks text files out with CRLF line endings, so `.gitattributes` keeps `results/*.txt` at
+    LF, as it keeps shell scripts. `shell: bash` runs the step with pipefail, so a `go run` that fails fails the step
+    too. A pull request that changes a verdict now rewrites the file, and so does one that adds a corpus case, since
+    the summary line counts the cases. `./...` stops at a nested module's `go.mod`, so the lint job's staticcheck and
+    govulncheck saw only the root module, which has no dependencies. Two more steps run them with
+    `working-directory: compare`, in the one module with a third-party dependency. They build the tools from
+    `tools/go.mod`, as the root steps do (DECISIONS 28). `-modfile` applies only to that build: each tool loads
+    `compare/`'s packages with `compare/go.mod`. #4's runners add a `diff` line to the step for each `results/` file
+    they write.
