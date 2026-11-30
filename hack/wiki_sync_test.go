@@ -11,9 +11,10 @@ import (
 )
 
 var (
-	// linkTarget matches the target of an inline link or image. It does not need the label, as wiki-sync.py's LINK
-	// does, so a label with brackets in it can't hide a link that the script left alone.
-	linkTarget = regexp.MustCompile(`\]\(([^)\s]+)\)`)
+	// linkTarget matches the target of an inline link or image, after any spaces. Unlike wiki-sync.py's LINK, it needs
+	// neither the label nor a ")" right after the target. So neither brackets in the label nor a title can hide a link
+	// that the script left alone.
+	linkTarget = regexp.MustCompile(`\]\(\s*([^)\s]+)`)
 	absolute   = regexp.MustCompile(`^(https?:|mailto:|#)`)
 )
 
@@ -26,6 +27,10 @@ func TestWikiSync(t *testing.T) {
 		t.Skip("python3 not installed")
 	}
 	dir := t.TempDir()
+	// go test caches by the files this process touches; stat the script so a change to it reruns the test
+	if _, err := os.Stat("wiki-sync.py"); err != nil {
+		t.Fatal(err)
+	}
 	if out, err := exec.Command(py, "-I", "wiki-sync.py", "../docs/wiki", dir, "dbabi/safedial").CombinedOutput(); err != nil {
 		t.Fatalf("wiki-sync.py: %v\n%s", err, out)
 	}

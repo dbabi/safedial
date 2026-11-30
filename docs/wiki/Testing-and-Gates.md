@@ -72,7 +72,8 @@ Throwaway edits, by hand on the test Mac, with Go 1.26.11 and Python 3.14.7 (out
 
 - A link to a missing page, `missing.md`, in a fenced code block of `Corpus.md` made the test fail. `hack/docs-lint.sh` passed on the same edit.
 - With the script's own check removed, the test still failed on that link.
-- The script leaves a link whose label holds brackets unconverted, and exits 0. The test fails on it.
+- The script leaves a link unconverted, and exits 0, when its label holds brackets, a space follows the `(` or a title follows the target. The test fails on each.
+- A change that broke `hack/wiki-sync.py`, and nothing else, made `go test -race ./hack` fail without `-count=1`. Without the test's `os.Stat` of the script, the same command printed `(cached)` and passed.
 
 ## Regenerate
 
