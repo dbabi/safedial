@@ -38,10 +38,15 @@ Every refused address gets one `Reason`. The checks run in this order, so the fi
 | `169.254.170.2` | AWS ECS task metadata and credentials |
 | `169.254.170.23`, `fd00:ec2::23` | AWS EKS Pod Identity |
 | `fd00:ec2::254` | AWS instance metadata over IPv6 |
+| `fd20:ce::254` | GCP metadata over IPv6, for IPv6-only instances |
 | `169.254.0.23` | Tencent Cloud |
 | `100.100.100.200` | Alibaba Cloud, inside CGNAT space |
 | `168.63.129.16` | Azure WireServer, in public address space |
 | `192.0.0.192` | Oracle Cloud, legacy |
+| `fd00:c1::a9fe:a9fe` | Oracle Cloud over IPv6, as cloud-init reaches it. Oracle's docs list only `169.254.169.254` |
+| `169.254.42.42` | Scaleway |
+| `fd00:42::42` | Scaleway over IPv6 |
+| `fe80::a9fe:a9fe` | OpenStack over IPv6. Nova's docs add a zone, as in `fe80::a9fe:a9fe%ens2`, and the zoned form is refused as `zoned` |
 
 ## NAT64 and 6to4
 

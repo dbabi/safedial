@@ -8,27 +8,30 @@ What works (each backed by a file in `results/`):
 - `Dialer` (DialContext, Dial, Resolve, Transport; v0.2.1 builds the Transport fresh, see DECISIONS 21), `Check`, `DiscoverNAT64`, typed `Reason` errors.
 - `safedial check` (cmd/safedial): per-answer verdicts, JSON, exit codes; never connects.
 - The repository follows agentbox's GitHub layout and docs standard; Pin, the mascot.
-- Test DNS server serving the 102-address corpus: all 77 bad DNS answers refused, 0 connection attempts
+- Test DNS server serving the 108-address corpus: all 82 bad DNS answers refused, 0 connection attempts
   (`results/test.txt`). Literal, IPv4-spelling, rebinding, redirect, TLS/SNI, own-address, budget and order tests pass
   under `-race`.
 - By default no test sends a packet off the machine. One CI step opts in and runs the IPv4-spelling test through
-  glibc's resolver, in a network namespace with only loopback (DECISIONS 23; the CI result is in Testing and Gates,
-  and `results/` predates it until #31).
+  glibc's resolver, in a network namespace with only loopback (DECISIONS 23; the CI result is in Testing and Gates).
 - `go.mod` asks for Go 1.26.0 or later and keeps 1.26.11 as its toolchain. CI runs the unit tests on 1.26.0, 1.26.11
   and the newest stable Go; staticcheck and govulncheck are pinned in `tools/go.mod` (DECISIONS 28; the CI result is in
   Testing and Gates). v0.1.0 to v0.2.1 still ask for 1.26.11; the next release carries the change (#36).
-- Fuzz targets: `FuzzCheck`, `FuzzResolve`, `FuzzParseQuery`, 60 s each, clean (`results/fuzz.txt`).
+- Fuzz targets: `FuzzCheck`, `FuzzResolve`, `FuzzParseQuery`, 60 s each, clean (`results/fuzz.txt`). Every push runs
+  their seeds: each corpus address for `FuzzCheck`, and the nightly corpus, committed in each package's
+  `testdata/fuzz/`. `FuzzResolve` requires one bad answer, own addresses included, to refuse the name (DECISIONS 25;
+  the CI result is in Testing and Gates, and `results/` predates it until #53).
 - Benchmarks and examples (`results/bench.txt`, `results/bench-summary.txt`, `example_test.go`).
+  `results/bench-check-ab.txt` measures what #28's longer metadata list costs `Check` (DECISIONS 27).
 - README threat table and prior-art comparison, with a measured run against code.dny.dev/ssrf
   (`results/compare-ssrf.txt`).
-- gofmt, go vet, shellcheck clean; coverage 98.1%.
+- gofmt, go vet, shellcheck and docs-lint clean; coverage 97.6%.
 
 Regenerate everything: `hack/results.sh 60s` (about 6 minutes).
 
 ## Next
 
 1. Corpus runners for more SSRF libraries (#4).
-2. Milestone 6: CI on more platforms, and Linux evidence (#31 to #34, #37).
+2. Milestone 6: CI on more platforms, and Linux evidence (#31, #32, #34).
 3. Optional `CachedInterfacePrefixes(ttl)` if a caller needs fewer allocations per dial (#35).
 4. An independent review of the address lists (#27).
 

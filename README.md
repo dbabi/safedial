@@ -36,7 +36,7 @@ TLS, SNI and the `Host` header still use the name from the URL.
 - A drop-in `http.Transport` and a `DialContext` with `net.Dialer`'s signature.
 - Refusal of private, loopback, link-local, metadata, CGNAT, reserved, NAT64-wrapped, 6to4-wrapped and IPv4-mapped addresses, and of the host's own addresses.
 - One typed reason per refusal, matched with `errors.Is`.
-- Tests against an in-process DNS server that serves a 102-address corpus, plus fuzz targets and benchmarks.
+- Tests against an in-process DNS server that serves a 108-address corpus, plus fuzz targets and benchmarks.
 - `safedial check <url>`, a command that prints each answer's verdict without connecting.
 
 **Not yet:**
@@ -135,7 +135,7 @@ Report security problems as [SECURITY.md](SECURITY.md) says.
 2. **Repository in the agentbox style — in progress.** The wiki and the social preview wait on the owner.
 3. **Command-line tool — done.** Released as v0.2.0.
 4. **Corpus runners — next.**
-5. **Independent review — planned.**
+5. **Independent review — in progress.** The metadata list names five more addresses, from GCP, Oracle, Scaleway and OpenStack.
 6. **Hardening and evidence on every platform — in progress.** The `Transport()` fix shipped in v0.2.1.
 
 Details are in the [Roadmap][road].
