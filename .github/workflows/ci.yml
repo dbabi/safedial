@@ -1,4 +1,6 @@
-# go vet and go test -race on Linux amd64 and arm64, and lint. The test DNS server and upstreams bind 127.0.0.1:18130-18132.
+# go vet and go test -race on Linux amd64 and arm64, macOS arm64 and Windows amd64, and lint. The test DNS server and
+# upstreams bind 127.0.0.1:18130-18132. Those runs use go.mod's toolchain line. Two more Linux amd64 legs run its go
+# line, the oldest Go that go.mod allows, and the newest stable Go.
 name: ci
 on:
   push:
@@ -11,16 +13,42 @@ permissions:
   contents: read
 jobs:
   unit:
+    name: unit (${{ matrix.os }}${{ matrix.go && format(', go {0}', matrix.go) || '' }})
     strategy:
       fail-fast: false
-      matrix: {os: [ubuntu-26.04, ubuntu-26.04-arm]}
+      matrix:
+        os: [ubuntu-26.04, ubuntu-26.04-arm, macos-26, windows-2025]
+        # '' reads go.mod, where setup-go takes the toolchain line before the go line. An include entry that changes no
+        # value here would merge into an existing leg, so each entry sets another go value and adds a leg. setup-go
+        # exports GOTOOLCHAIN=local, so the floor leg can't switch up to the toolchain line.
+        go: ['']
+        include:
+          - {os: ubuntu-26.04, go: stable}
+          - {os: ubuntu-26.04, go: '1.26.0'} # the floor: go.mod's go line
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with: {go-version-file: go.mod}
+        with:
+          go-version: ${{ matrix.go }}
+          go-version-file: ${{ !matrix.go && 'go.mod' || '' }}
+      - run: go version
+      # the floor leg must run go.mod's go line itself: not the toolchain line, and not a version that drifted from it
+      - if: startsWith(matrix.go, '1.')
+        run: test "$(go env GOVERSION)" = "go$(go list -m -f '{{.GoVersion}}')"
       - run: go vet ./...
+      # The runners' own addresses are private or link-local, so TestRealInterfaces would have none to refuse. A dummy
+      # interface gets a public IPv4 /24 and a global IPv6 /64, the ones TestOwnAddresses uses. With SAFEDIAL_MIN_OWN=2
+      # the test fails unless it finds both. A dummy interface drops every packet sent to it: nothing leaves the runner.
+      - name: global addresses on a dummy interface
+        if: runner.os == 'Linux'
+        run: |
+          sudo ip link add safedial0 type dummy
+          sudo ip link set safedial0 up
+          sudo ip addr add 81.2.69.10/24 dev safedial0
+          sudo ip addr add 2a01:4f8:c010:1234::5/64 dev safedial0
+          echo SAFEDIAL_MIN_OWN=2 >> "$GITHUB_ENV"
       # -count=1, so a cached pass is not a run; -v keeps the corpus, rebinding and interface counts in the log
       - name: go test -race
         run: go test -race -count=1 -v ./...
@@ -38,10 +66,15 @@ jobs:
           sudo unshare --net env SAFEDIAL_SYSTEM_RESOLVER=1 GODEBUG=netdns=cgo sh -c \
             'ip link set lo up && exec "$0" -test.run "^TestIPv4Spellings$" -test.v' "$RUNNER_TEMP/safedial.test" |
             tee /dev/stderr | grep -F '127.1 (system resolver): safedial: refused 127.1: 127.0.0.1 is loopback'
-      # the corpus run against code.dny.dev/ssrf: a pure function, no network
+      # the corpus run against code.dny.dev/ssrf: a pure function, no network. Its output must match
+      # results/compare-ssrf.txt below the 3 header lines that hack/results.sh writes, so a changed verdict fails here.
+      # shell: bash runs with pipefail, so a failed go run fails the step too.
       - name: compare
         working-directory: compare
-        run: go vet ./... && go run .
+        shell: bash
+        run: |
+          go vet ./...
+          go run . | diff - <(tail -n +4 ../results/compare-ssrf.txt)
   # the ruleset requires a check named test; this one passes only if every unit leg passed
   test:
     needs: unit
@@ -61,8 +94,16 @@ jobs:
       - name: gofmt
         run: test -z "$(gofmt -l . | tee /dev/stderr)"
       - run: go vet ./...
-      - run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./... # 2026.2.2
+      # staticcheck and govulncheck are pinned in tools/go.mod, which Dependabot updates
+      - run: go tool -modfile=tools/go.mod staticcheck ./...
+      # ./... stops at compare/go.mod, and compare/ is the one module with a third-party dependency
+      - name: staticcheck compare/
+        working-directory: compare
+        run: go tool -modfile=../tools/go.mod staticcheck ./...
       - run: shellcheck hack/*.sh
       # docs/STYLE.md: planning jargon, evidence outside Testing-and-Gates.md, private paths, broken relative links
       - run: hack/docs-lint.sh
-      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+      - run: go tool -modfile=tools/go.mod govulncheck ./...
+      - name: govulncheck compare/
+        working-directory: compare
+        run: go tool -modfile=../tools/go.mod govulncheck ./...
