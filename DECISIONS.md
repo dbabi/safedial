@@ -148,4 +148,6 @@ Each entry: what was decided, and why. Newest last.
     `allow` rule sets `dependency-type` to `all` or `indirect`. Support for `tool` lines, dependabot-core issue 12050,
     is still open. So `/tools` has its own `dependabot.yml` entry, whose `allow` rule names only `honnef.co/go/tools`
     and `golang.org/x/vuln`. `golang.org/x/tools` and the rest move only as far as those two need, so a version
-    update can't move x/tools alone and break the staticcheck build.
+    update can't move x/tools alone and break the staticcheck build. The rule also limits Dependabot's security pull
+    requests for `/tools` to those two modules. Its alerts still cover the rest, and none of them reaches users:
+    `tools/` is its own module, which only the lint job runs.
