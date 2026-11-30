@@ -136,8 +136,9 @@ Each entry: what was decided, and why. Newest last.
     under `results/linux-amd64/` and `results/linux-arm64/`. A Linux run then never overwrites the Mac files, and line
     2 of each file names the machine. It is not a `ci` job: it fuzzes for 3 minutes, and what it makes is files to
     keep, not a check for each pull request. Only a pull request that changes the script, its awk file or the
-    workflow runs it, so a change is tried on Linux before it merges. GitHub starts a workflow by hand only once it is
-    on `main`. The script now writes `bench-summary.txt` too, with `hack/bench-median.awk`: the median of each column
+    workflow runs it, so a change is tried on Linux before it merges. Without that, nothing could start a new
+    workflow before it merged: GitHub looks a workflow's file name up on `main`, and a workflow has no ID until it
+    has run. The script now writes `bench-summary.txt` too, with `hack/bench-median.awk`: the median of each column
     over each benchmark's runs. awk is on macOS and Ubuntu, and benchstat, which does the same, would be a tool
     fetched at run time. No script wrote the old file: its first line named no command, and its B/op and allocs/op
     columns were each benchmark's first run, not the median. The script's lint step failed only when gofmt or
