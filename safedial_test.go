@@ -314,7 +314,7 @@ func TestRedirectChecked(t *testing.T) {
 
 // TestRebinding: the name answers a permitted address on its first resolution and the metadata address after. The
 // pinned dial resolves once and connects to what it checked. A check-then-dial-by-name client resolves twice and its
-// connection goes to the rebound address.
+// dial goes to the rebound address, where a ControlContext hook stops it before it connects.
 func TestRebinding(t *testing.T) {
 	env(t)
 	const name = "rebind.test"
@@ -369,7 +369,8 @@ func TestRebinding(t *testing.T) {
 	if want := fmt.Sprintf("169.254.169.254:%d", httpPort); dialed != want {
 		t.Errorf("naive client dialed %q; this test expects it to show the rebinding hole (%s)", dialed, want)
 	}
-	t.Logf("check-then-dial-by-name connected to %s after checking 127.0.0.1; %d queries", dialed, dns.Queries(name))
+	t.Logf("check-then-dial-by-name dialed %s after checking 127.0.0.1 and was stopped before connecting; %d queries",
+		dialed, dns.Queries(name))
 }
 
 // TestTLSKeepsHostName: the pinned connection goes to 127.0.0.1, yet SNI, the certificate check and Host use the

@@ -38,7 +38,8 @@ Each entry: what was decided, and why. Newest last.
    bypass. Go's resolver keeps an A answer as 4 bytes and a mapped AAAA answer as mapped
    (checked in `internal/dnstest`), so DNS answers are told apart correctly. Cost: Go's *pure* resolver returns
    `/etc/hosts` IPv4 entries in mapped form, so those are refused too (a false positive, never a bypass). Unmapping
-   instead would be safe on the wire but would stop refusing mapped answers; strict wins, and the README says so.
+   instead would be safe on the wire but would stop refusing mapped answers; strict wins. The FAQ (`docs/wiki/FAQ.md`)
+   and the threat model's "Known false positive" (`docs/THREAT-MODEL.md`) state this false positive.
 
 8. **Cloud metadata is its own reason, checked first, and includes addresses outside link-local**: Azure's WireServer
    `168.63.129.16` sits in public space and Alibaba's `100.100.100.200` in CGNAT. Both prior libraries allow the
@@ -74,8 +75,10 @@ Each entry: what was decided, and why. Newest last.
     using macOS's would disagree. Resolving still sent DNS queries off the machine, so the test's system-resolver half
     is now opt-in (23).
 
-16. **Connection benchmarks are capped and close with RST.** The first uncapped run exhausted the shared Mac's
-    ephemeral ports with TIME_WAIT sockets for a few seconds. They now run 2000 iterations and set `SO_LINGER 0`.
+16. **`hack/results.sh` caps the connection benchmarks, and they close with RST.** The first uncapped run exhausted
+    the shared Mac's ephemeral ports with TIME_WAIT sockets for a few seconds. `BenchmarkDial` and `BenchmarkHTTPGet`
+    have no cap of their own: they loop with `b.Loop()`. `hack/results.sh` caps them at 2000 iterations, with
+    `-benchtime 2000x`. `noTimeWait` sets `SO_LINGER 0` on each connection they open.
 
 17. **The corpus is data (`testdata/corpus.json`)**, with reason names and inner addresses, so other libraries can run
     it; `compare/` already does for code.dny.dev/ssrf (pure function, no network). safeurl's check is unexported and

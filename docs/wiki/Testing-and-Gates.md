@@ -8,7 +8,7 @@ The one exception is `bench-check-ab.txt`, which compares two commits and starts
 
 | Where | What |
 |---|---|
-| CI, every pull request and push to `main` | With Go 1.26.11, the `toolchain` line in `go.mod`: `go vet` and `go test -race` on Linux amd64 and arm64, macOS arm64 and Windows amd64; gofmt, staticcheck, shellcheck, govulncheck and `hack/docs-lint.sh`, with staticcheck and govulncheck on `compare/` too; the comparison run, which fails when its output differs from `results/compare-ssrf.txt` |
+| CI, on pushes to `main`, every pull request, weekly and by hand | With Go 1.26.11, the `toolchain` line in `go.mod`: `go vet` and `go test -race` on Linux amd64 and arm64, macOS arm64 and Windows amd64; gofmt, staticcheck, shellcheck, govulncheck and `hack/docs-lint.sh`, with staticcheck and govulncheck on `compare/` too; the comparison run, which fails when its output differs from `results/compare-ssrf.txt` |
 | CI, the same runs, Linux amd64 only | `go vet`, `go test -race` and the comparison run again, with Go 1.26.0, the oldest Go that `go.mod` allows, and with the newest stable Go |
 | CI, the same runs, Linux only | `TestRealInterfaces` with a dummy interface that holds `81.2.69.10/24` and `2a01:4f8:c010:1234::5/64`, and `SAFEDIAL_MIN_OWN=2`, so the test fails unless it finds 2 addresses that pass the static checks |
 | CI, the same runs, Linux amd64 only | `TestIPv4Spellings` again, through glibc's resolver, in a network namespace with only loopback: `SAFEDIAL_SYSTEM_RESOLVER=1` and `GODEBUG=netdns=cgo` |
@@ -28,7 +28,7 @@ Only a local run with the variable set may send DNS queries off the machine.
 From the run in `results/` (macOS arm64, Go 1.26.11):
 
 - **DNS corpus:** the test DNS server served 82 bad answers, each alone and next to a good answer. Every one was refused, with zero connection attempts (`TestDNSCorpus`).
-- **Rebinding:** a client that checks a name and then dials it by name connected to `169.254.169.254:18131` after checking `127.0.0.1`. The pinned dial made one A and one AAAA query and connected to what it checked (`TestRebinding`).
+- **Rebinding:** a client that checks a name and then dials it by name checked `127.0.0.1`, then dialed `169.254.169.254:18131`. The test stopped that dial before it connected. The pinned dial made one A and one AAAA query and connected to what it checked (`TestRebinding`). The log line in `results/test.txt` comes from an older version of the test and still says "connected to".
 - **Own addresses:** of 16 interface prefixes on the test Mac, 3 pass the static checks; all 3 were refused as own addresses (`TestRealInterfaces`).
 - **Coverage:** 97.6% of statements in the package, 94.7% in `cmd/safedial` and 96.6% in the test DNS server.
 - **Fuzzing:** `FuzzCheck`, `FuzzResolve` and `FuzzParseQuery`, 60 seconds each, found nothing.
