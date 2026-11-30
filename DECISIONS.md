@@ -51,7 +51,7 @@ Each entry: what was decided, and why. Newest last.
    refused too, as in agentbox; for a private LAN that changes nothing, for a public one it refuses the neighbours.
 
 10. **`Allow` skips every check, own-address included.** It is the one escape hatch (internal services, loopback test
-    upstreams) and should be obviously total rather than subtly partial.
+    upstreams) and should be obviously total rather than subtly partial. An `OwnAddrs` error still fails the dial (24).
 
 11. **`Transport()` sets `Proxy = nil`.** An environment proxy would resolve the name itself, after the check. A
     caller who sets a proxy back gets the proxy's address checked, not the target's; documented, not prevented.
@@ -126,6 +126,92 @@ Each entry: what was decided, and why. Newest last.
     `/etc/nsswitch.conf` are `files dns` and that nscd isn't running. Only a local run with the variable set may send
     queries, and they carry only the test's spellings. Each lookup has its own 2 s context deadline: `Resolve` never
     reads `Budget`, so the `Budget` the test set limited nothing.
+
+24. **An `OwnAddrs` error fails the dial, even when `Allow` covers every answer** (#37). `Resolve` calls `OwnAddrs`
+    once, before it checks any answer, and a failed call fails it with `safedial: own addresses: <err>`. Calling it
+    only for answers outside `Allow` would save the read on allowed dials. But a broken source would then fail only
+    some dials, and a program whose tests dial only allowed upstreams would not see it. A test pins the error. Other
+    new tests pin three promises that no test checked: `Allow` skips the own-address check (10), each `Resolve` calls
+    `OwnAddrs` once (9), and a ULA NAT64 prefix such as `fd00:64::/96` stays refused as `private`, as the
+    `Dialer.NAT64Prefixes` doc and the Checks page say.
+
+25. **The fuzz targets check the corpus on every push, and their nightly corpus is committed** (#33). `go test` runs
+    each fuzz target on its seeds, so the seeds are what every push checks. `FuzzCheck` takes every corpus address as
+    a seed, so its wrapping checks, which `TestCheckCorpus` lacks, cover each IPv4 case. `FuzzResolve` holds
+    `Resolve` to its doc comment. An answer that fails `Check`, is an own address, or wraps one through NAT64 or 6to4
+    must refuse the name, with a `*RefusedError` for the first such answer. Otherwise `Resolve` returns every answer, in
+    order, without duplicates. Before, it checked only what `Resolve` returned, so a `Resolve` that skipped a bad answer
+    instead of refusing the name passed, and so did one that skipped the own-address check of a wrapped address. Its
+    seeds pair `8.8.8.8` with an address in the own prefix, and with NAT64 and 6to4 of an own address: no input in the
+    nightly corpus fails when that inner check is dropped (Testing and Gates). The nightly jobs keep their corpus in
+    the Actions cache, which drops an entry unused for 7 days, and GitHub turns a public repository's schedules off
+    after 60 days without activity. GitHub's API can't download a cache entry, so each job also uploads its corpus as
+    an artifact. The cache's corpus is committed in each package's `testdata/fuzz/<target>/`, where `go test` runs it
+    as seeds too. The committed copy is a snapshot; `fuzz.yml` says how to refresh it from a later run.
+
+26. **The metadata list takes addresses from cloud-init as well as from the providers' docs, and zones stay checked
+    first** (#28). GCP's `fd20:ce::254` (IPv6-only instances), Oracle's `fd00:c1::a9fe:a9fe`, Scaleway's
+    `169.254.42.42` and `fd00:42::42`, and OpenStack's `fe80::a9fe:a9fe` were refused already, as `private` or
+    `link-local`, so a program that logs `errors.Is(err, safedial.Metadata)` missed them. Listing them changes only
+    the reason: no address passes or fails that did not before. Oracle's docs list only `169.254.169.254`; the Oracle
+    IPv6 and Scaleway addresses come from cloud-init's `DataSourceOracle` and `DataSourceScaleway`, which fetch
+    metadata on real instances. Nova's docs reach OpenStack's address with a zone, as `[fe80::a9fe:a9fe%25ens2]`.
+    `classify` still refuses any zone before it reads the list, since a zoned address is scoped to one link whatever
+    it is. So only the zone-less form, the one a DNS answer can carry, is `metadata`, and a corpus case pins the zoned
+    form as `zoned`. #27 reviews the whole list against the providers' docs.
+
+27. **The metadata list stays one list, scanned in order for every address** (#28). So each new entry slows `Check`
+    for every address that is not on the list, not only for metadata addresses. A NAT64 or 6to4 address pays twice:
+    once for itself and once for the IPv4 address inside. Testing and Gates gives the cost of #28's five entries. The
+    laptop could not be made idle, so the code before and after #28 took turns on it, and the other jobs slowed both
+    alike. The cost is small next to a dial, which also reads the interface addresses and connects. A list per
+    address family would shorten each scan; it waits until a caller needs it.
+
+28. **`go.mod` asks for Go 1.26.0, develops on 1.26.11, and CI tests both ends** (#30). Since Go 1.21 the `go` line is
+    a minimum: under `GOTOOLCHAIN=local` an older Go refuses the module, and `go get` raises an importer's own `go`
+    line to it. So `go 1.26.11` locked out Go 1.26.0 to 1.26.10 and passed a patch-level minimum on to every module
+    that imports safedial. The line is now `go 1.26.0`, in `compare/go.mod` too, because every unit leg runs
+    `compare/`. 1.26 is the oldest Go release that still gets security fixes. Go 1.24 and 1.25 pass the static checks
+    (Testing and Gates), but they get no fixes, and the `go` line also sets the language version and the GODEBUG
+    defaults of safedial's own tests and of `safedial check`. Below 1.26, `urlstrictcolons=0` would let the command's
+    `url.Parse` read `http://localhost:1:2/` as the host `localhost:1`. `toolchain go1.26.11` keeps the development
+    version. Go ignores the line in a module that imports safedial, and setup-go reads it before the `go` line, so
+    lint, fuzz and the two existing unit legs still run 1.26.11, and govulncheck checks a patched standard library.
+    Two more amd64 legs set `go-version` instead, to `1.26.0` and `stable`. setup-go exports `GOTOOLCHAIN=local`, so
+    the floor leg can't switch up to the toolchain line, and a step fails unless that leg runs the `go` line itself.
+    An `include` entry that changes no value of the original matrix merges into an existing leg instead of adding
+    one, so the matrix gains `go: ['']` and the new legs differ in it. staticcheck and govulncheck moved from
+    `go run pkg@version` in `ci.yml` to `tool` lines in `tools/go.mod`, run with `go tool -modfile`, because
+    Dependabot updates a go.mod and not a `run:` line. The two tools share one module graph, so staticcheck builds
+    against the newer `golang.org/x/tools` that govulncheck needs. A go.mod alone is not enough. `go mod tidy` marks
+    a `tool` line's module `// indirect`, and Dependabot's version updates skip an indirect requirement unless an
+    `allow` rule sets `dependency-type` to `all` or `indirect`. Support for `tool` lines, dependabot-core issue 12050,
+    is still open. So `/tools` has its own `dependabot.yml` entry, whose `allow` rule names only `honnef.co/go/tools`
+    and `golang.org/x/vuln`. `golang.org/x/tools` and the rest move only as far as those two need, so a version
+    update can't move x/tools alone and break the staticcheck build. The rule also limits Dependabot's security pull
+    requests for `/tools` to those two modules. Its alerts still cover the rest, and none of them reaches users:
+    `tools/` is its own module, which only the lint job runs.
+
+29. **CI runs the unit tests on macOS and Windows too, and on Linux `TestRealInterfaces` gets global addresses to
+    refuse** (#32). The platforms differ where safedial cares: resolvers read IPv4 spellings differently, and interface
+    lists differ. The `unit` matrix adds `macos-26` and `windows-2025`, pinned to an OS version like the Ubuntu labels,
+    so a new OS version comes in a pull request, not when GitHub moves a `-latest` label. `test` still needs every leg,
+    so the ruleset, which requires only `test` and `lint`, needs no change. On Windows, Go's `syscall.ECONNREFUSED` is
+    an invented errno that no connect returns, so `TestRefusedPortReportsLastError` matches `WSAECONNREFUSED`, 10061,
+    there. The standard library has no name for it, and `golang.org/x/sys` would be safedial's first dependency. Git for
+    Windows checks text files out with CRLF line endings by default. dash then reads `set -u` with a carriage return and
+    stops with status 2, so both docs-lint tests failed on the first Windows run. `.gitattributes` keeps shell scripts
+    at LF on every checkout. The Markdown files stay CRLF there, and `docs-lint.sh` reads them as it reads LF.
+    `docs-lint.sh` also prints its findings with `printf '%s'` instead of `echo`: dash's `echo` reads backslash escapes,
+    so it turned the `\001` in a Windows temporary path into a control character. No interface address on the four
+    runners passes the static checks, so `TestRealInterfaces` would check nothing in CI and still pass, as it did on
+    Linux before. Now both Linux legs add a dummy interface with `81.2.69.10/24` and `2a01:4f8:c010:1234::5/64`, the
+    networks `TestOwnAddresses` uses, and set `SAFEDIAL_MIN_OWN=2`. The test fails when fewer addresses pass the static
+    checks than that. With no minimum and no passing address, it skips and says why. The addresses are public: the
+    static checks refuse the documentation ranges before the own-address check ever sees them. For each passing address,
+    the test also checks that a neighbour in its network is refused as `own-prefix`, counting an IPv6 network as at
+    least its /64, as `ownCheck` does. That half of `ownCheck` had never run on real interface data. The test only
+    resolves IP literals, so it connects nowhere, and a dummy interface drops whatever is routed to it.
 
 30. **The wiki conversion runs in `go test`, so every pull request tests it** (#24). No pull request ran
     `hack/wiki-sync.py`: the `wiki` workflow runs it by hand and after a merge that changes the wiki. `docs-lint.sh`

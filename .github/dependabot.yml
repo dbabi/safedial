@@ -11,3 +11,14 @@ updates:
     groups:
       gomod:
         patterns: ['*']
+  # go mod tidy marks a tool line's module // indirect; Dependabot skips those unless allow sets dependency-type: all
+  - package-ecosystem: gomod
+    directory: /tools
+    schedule:
+      interval: weekly
+    allow:
+      - {dependency-name: honnef.co/go/tools, dependency-type: all}
+      - {dependency-name: golang.org/x/vuln, dependency-type: all}
+    groups:
+      tools:
+        patterns: ['*']

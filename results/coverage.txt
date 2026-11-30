@@ -1,5 +1,7 @@
 $ go test -count=1 -cover ./...
-# 2026-11-30T01:42:07Z, Darwin arm64, go version go1.26.11 darwin/arm64
+# 2026-11-30T10:51:56Z, Darwin arm64, go version go1.26.11 darwin/arm64
 
-ok  	github.com/dbabi/safedial	2.029s	coverage: 98.1% of statements
-ok  	github.com/dbabi/safedial/internal/dnstest	0.276s	coverage: 96.6% of statements
+ok  	github.com/dbabi/safedial	2.072s	coverage: 97.6% of statements
+ok  	github.com/dbabi/safedial/cmd/safedial	0.564s	coverage: 94.7% of statements
+ok  	github.com/dbabi/safedial/hack	15.431s	coverage: [no statements]
+ok  	github.com/dbabi/safedial/internal/dnstest	1.152s	coverage: 96.6% of statements

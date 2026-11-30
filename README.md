@@ -15,7 +15,7 @@
 SSRF-safe, rebinding-safe dialing for Go: resolve once, check every answer, dial exactly the checked addresses.
 
 > [!WARNING]
-> **v0.** Only its author has reviewed it. It is tested on macOS and in CI on Linux, but nobody runs it in production yet.
+> **v0.** Only its author has reviewed it. It is tested in CI on Linux, macOS and Windows, but nobody runs it in production yet.
 
 [Getting started][gs] · [Checks][checks] · [Threat model][tm] · [Prior art][prior] · [Roadmap][road] · [Wiki][wiki]
 
@@ -36,7 +36,7 @@ TLS, SNI and the `Host` header still use the name from the URL.
 - A drop-in `http.Transport` and a `DialContext` with `net.Dialer`'s signature.
 - Refusal of private, loopback, link-local, metadata, CGNAT, reserved, NAT64-wrapped, 6to4-wrapped and IPv4-mapped addresses, and of the host's own addresses.
 - One typed reason per refusal, matched with `errors.Is`.
-- Tests against an in-process DNS server that serves a 102-address corpus, plus fuzz targets and benchmarks.
+- Tests against an in-process DNS server that serves a 108-address corpus, plus fuzz targets and benchmarks.
 - `safedial check <url>`, a command that prints each answer's verdict without connecting.
 
 **Not yet:**
@@ -62,7 +62,7 @@ It also refuses what simple range lists let through:
 
 ## Quickstart
 
-You need Go 1.26 or later.
+You need Go 1.26.0 or later.
 
 ```sh
 go get github.com/dbabi/safedial@latest
@@ -135,7 +135,7 @@ Report security problems as [SECURITY.md](SECURITY.md) says.
 2. **Repository in the agentbox style — in progress.** The social preview waits on the owner.
 3. **Command-line tool — done.** Released as v0.2.0.
 4. **Corpus runners — next.**
-5. **Independent review — planned.**
+5. **Independent review — in progress.** The metadata list names five more addresses, from GCP, Oracle, Scaleway and OpenStack.
 6. **Hardening and evidence on every platform — in progress.** The `Transport()` fix shipped in v0.2.1.
 
 Details are in the [Roadmap][road].
