@@ -126,3 +126,14 @@ Each entry: what was decided, and why. Newest last.
     `/etc/nsswitch.conf` are `files dns` and that nscd isn't running. Only a local run with the variable set may send
     queries, and they carry only the test's spellings. Each lookup has its own 2 s context deadline: `Resolve` never
     reads `Budget`, so the `Budget` the test set limited nothing.
+
+26. **The metadata list takes addresses from cloud-init as well as from the providers' docs, and zones stay checked
+    first** (#28). GCP's `fd20:ce::254` (IPv6-only instances), Oracle's `fd00:c1::a9fe:a9fe`, Scaleway's
+    `169.254.42.42` and `fd00:42::42`, and OpenStack's `fe80::a9fe:a9fe` were refused already, as `private` or
+    `link-local`, so a program that logs `errors.Is(err, safedial.Metadata)` missed them. Listing them changes only
+    the reason: no address passes or fails that did not before. Oracle's docs list only `169.254.169.254`; the Oracle
+    IPv6 and Scaleway addresses come from cloud-init's `DataSourceOracle` and `DataSourceScaleway`, which fetch
+    metadata on real instances. Nova's docs reach OpenStack's address with a zone, as `[fe80::a9fe:a9fe%25ens2]`.
+    `classify` still refuses any zone before it reads the list, since a zoned address is scoped to one link whatever
+    it is. So only the zone-less form, the one a DNS answer can carry, is `metadata`, and a corpus case pins the zoned
+    form as `zoned`. #27 reviews the whole list against the providers' docs.

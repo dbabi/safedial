@@ -24,37 +24,40 @@ Only a local run with the variable set may send DNS queries off the machine.
 
 From the run in `results/` (macOS arm64, Go 1.26.11):
 
-- **DNS corpus:** the test DNS server served 77 bad answers, each alone and next to a good answer. Every one was refused, with zero connection attempts (`TestDNSCorpus`).
+- **DNS corpus:** the test DNS server served 82 bad answers, each alone and next to a good answer. Every one was refused, with zero connection attempts (`TestDNSCorpus`).
 - **Rebinding:** a client that checks a name and then dials it by name connected to `169.254.169.254:18131` after checking `127.0.0.1`. The pinned dial made one A and one AAAA query and connected to what it checked (`TestRebinding`).
 - **Own addresses:** of 16 interface prefixes on the test Mac, 3 pass the static checks; all 3 were refused as own addresses (`TestRealInterfaces`).
-- **Coverage:** 98.1% of statements in the package, 96.6% in the test DNS server.
+- **Coverage:** 97.6% of statements in the package, 94.7% in `cmd/safedial` and 96.6% in the test DNS server.
 - **Fuzzing:** `FuzzCheck`, `FuzzResolve` and `FuzzParseQuery`, 60 seconds each, found nothing.
-- **Lint:** gofmt, go vet and shellcheck are clean.
+- **Lint:** gofmt, go vet, shellcheck and `hack/docs-lint.sh` are clean.
 
-On Linux in CI, the same 77 answers were refused.
+On Linux in CI, the same 82 answers were refused.
 In the `system resolver (glibc)` step, glibc read `127.1`, `0x7f.1`, `0x7f000001`, `2130706433`, `017700000001` and `0177.0.0.1` as `127.0.0.1`.
 safedial refused each one as loopback.
 The step ran in a network namespace with only loopback, and `/etc/nsswitch.conf` listed only `files dns` for hosts.
 No DNS server was in reach: `127.0.0.1.` and `localhost.` failed with `Temporary failure in name resolution` (run 46380339450, Linux amd64, Go 1.26.11).
-The macOS run in `results/` predates the opt-in: its system resolver read `0177.0.0.1` as `177.0.0.1`.
+The macOS run in `results/` leaves `SAFEDIAL_SYSTEM_RESOLVER` unset, so `TestIPv4Spellings` asked only the test DNS server.
+The run in [v0.2.1's `results/`](https://github.com/dbabi/safedial/blob/v0.2.1/results/test.txt) predates the opt-in: macOS's system resolver read `0177.0.0.1` as `177.0.0.1`.
 
 ## Benchmarks
 
 Medians of 5 runs on a shared laptop. Loopback numbers move by tens of percent between runs.
+This run shared the laptop with other jobs, at a load average of 20 to 31 on 18 cores.
+Its times are higher than those of the run in v0.2.1's `results/`.
 
 | Benchmark | Time | Allocations |
 |---|---|---|
-| `Check`, one address | 41 to 153 ns | 0 or 1 |
-| `InterfacePrefixes` | 17 µs | 230 |
-| TCP dial to loopback, `net.Dialer` | 136 µs | 35 |
-| TCP dial to loopback, safedial | 143 µs | 285 |
+| `Check`, one address | 58 to 211 ns | 0 or 1 |
+| `InterfacePrefixes` | 25 µs | 230 |
+| TCP dial to loopback, `net.Dialer` | 182 µs | 35 |
+| TCP dial to loopback, safedial | 231 µs | 285 |
 
 Most of safedial's per-dial cost is reading the interface addresses. `Dialer.OwnAddrs` can supply a cached list.
 The full table is in `results/bench-summary.txt`.
 
 ## Prior-art comparison
 
-`compare/` ran the 102-case corpus through `code.dny.dev/ssrf` v0.3.0:
+`compare/` ran the 108-case corpus through `code.dny.dev/ssrf` v0.3.0:
 
 - With its NAT64 option on, it allows 6 NAT64-wrapped addresses that safedial refuses: loopback, private, CGNAT, reserved and two metadata addresses.
 - In both of its settings, it allows Azure's WireServer, `168.63.129.16`.

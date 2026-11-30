@@ -73,15 +73,20 @@ func mp(s string, r Reason) rng { return rng{netip.MustParsePrefix(s), r} }
 // Cloud metadata endpoints. Most sit in a range refused anyway; they are listed so the reason says what they are, and
 // because two of them (Azure's WireServer and Alibaba's 100.100.100.200) are not in link-local space.
 var metadata = []rng{
-	mp("169.254.169.254/32", Metadata), // AWS, GCP, Azure IMDS, OpenStack, DigitalOcean, Oracle, Hetzner, ...
-	mp("169.254.170.2/32", Metadata),   // AWS ECS task metadata and credentials
-	mp("169.254.170.23/32", Metadata),  // AWS EKS Pod Identity agent
-	mp("169.254.0.23/32", Metadata),    // Tencent Cloud
-	mp("100.100.100.200/32", Metadata), // Alibaba Cloud
-	mp("168.63.129.16/32", Metadata),   // Azure WireServer: public address space, reachable only from inside Azure
-	mp("192.0.0.192/32", Metadata),     // Oracle Cloud (legacy)
-	mp("fd00:ec2::254/128", Metadata),  // AWS IMDS over IPv6
-	mp("fd00:ec2::23/128", Metadata),   // AWS EKS Pod Identity agent over IPv6
+	mp("169.254.169.254/32", Metadata),     // AWS, GCP, Azure IMDS, OpenStack, DigitalOcean, Oracle, Hetzner, ...
+	mp("169.254.170.2/32", Metadata),       // AWS ECS task metadata and credentials
+	mp("169.254.170.23/32", Metadata),      // AWS EKS Pod Identity agent
+	mp("169.254.0.23/32", Metadata),        // Tencent Cloud
+	mp("169.254.42.42/32", Metadata),       // Scaleway (cloud-init's DataSourceScaleway)
+	mp("100.100.100.200/32", Metadata),     // Alibaba Cloud
+	mp("168.63.129.16/32", Metadata),       // Azure WireServer: public address space, reachable only from inside Azure
+	mp("192.0.0.192/32", Metadata),         // Oracle Cloud (legacy)
+	mp("fd00:ec2::254/128", Metadata),      // AWS IMDS over IPv6
+	mp("fd00:ec2::23/128", Metadata),       // AWS EKS Pod Identity agent over IPv6
+	mp("fd20:ce::254/128", Metadata),       // GCP, for IPv6-only instances
+	mp("fd00:c1::a9fe:a9fe/128", Metadata), // Oracle Cloud over IPv6 (cloud-init's DataSourceOracle)
+	mp("fd00:42::42/128", Metadata),        // Scaleway over IPv6 (cloud-init's DataSourceScaleway)
+	mp("fe80::a9fe:a9fe/128", Metadata),    // OpenStack over IPv6; classify refuses a zoned form as Zoned first
 }
 
 // IANA IPv4 special-purpose registry entries that are not globally reachable, plus multicast and 240/4. 192.0.0.0/24

@@ -36,7 +36,7 @@ TLS, SNI and the `Host` header still use the name from the URL.
 - A drop-in `http.Transport` and a `DialContext` with `net.Dialer`'s signature.
 - Refusal of private, loopback, link-local, metadata, CGNAT, reserved, NAT64-wrapped, 6to4-wrapped and IPv4-mapped addresses, and of the host's own addresses.
 - One typed reason per refusal, matched with `errors.Is`.
-- Tests against an in-process DNS server that serves a 102-address corpus, plus fuzz targets and benchmarks.
+- Tests against an in-process DNS server that serves a 108-address corpus, plus fuzz targets and benchmarks.
 - `safedial check <url>`, a command that prints each answer's verdict without connecting.
 
 **Not yet:**
