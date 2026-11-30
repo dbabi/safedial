@@ -48,5 +48,7 @@ jobs:
         run: test -z "$(gofmt -l . | tee /dev/stderr)"
       - run: go vet ./...
       - run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./... # 2026.2.2
-      - run: shellcheck scripts/*.sh
+      - run: shellcheck hack/*.sh
+      # docs/STYLE.md: planning jargon, evidence outside Testing-and-Gates.md, private paths, broken relative links
+      - run: hack/docs-lint.sh
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
