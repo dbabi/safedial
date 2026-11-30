@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '41 7 * * 1' # weekly, so the files show what a new Go release or runner image changes
+  # a pull request that changes the script runs it on Linux before it merges
+  pull_request:
+    paths: [hack/results.sh, hack/bench-median.awk, .github/workflows/results.yml]
 permissions:
   contents: read
 jobs:
