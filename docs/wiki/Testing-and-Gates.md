@@ -65,10 +65,12 @@ The log is `results/compare-ssrf.txt`.
 ## Wiki conversion
 
 `TestWikiSync` runs `hack/wiki-sync.py` on `docs/wiki/` whenever `go test` finds python3.
-By hand on the test Mac, with Go 1.26.11 and Python 3.14.7:
+The script turned the 9 pages into 9 wiki pages, a sidebar and a footer. Each inline link was a URL, an anchor or a wiki page.
+In CI, both Linux legs logged `--- PASS: TestWikiSync` (run 46441898940, Go 1.26.11).
 
-- The 9 pages became 9 wiki pages, a sidebar and a footer, with 32 inline links. Each one is a URL, an anchor or a wiki page.
-- A throwaway link to a missing page, `missing.md`, in a fenced code block of `Corpus.md` made the test fail. `hack/docs-lint.sh` passed on the same edit.
+Throwaway edits, by hand on the test Mac, with Go 1.26.11 and Python 3.14.7 (output in [#48](https://github.com/dbabi/safedial/pull/48)):
+
+- A link to a missing page, `missing.md`, in a fenced code block of `Corpus.md` made the test fail. `hack/docs-lint.sh` passed on the same edit.
 - With the script's own check removed, the test still failed on that link.
 - The script leaves a link whose label holds brackets unconverted, and exits 0. The test fails on it.
 
