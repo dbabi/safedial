@@ -234,16 +234,24 @@ func TestLiteralCorpus(t *testing.T) {
 
 // Host spellings that system resolvers (inet_aton) may read as an IPv4 address. Go's own parser refuses them, so they
 // reach the resolver, and whatever it makes of them is checked. No connection is made: macOS reads 0177.0.0.1 as
-// 177.0.0.1, a public address, where glibc reads 127.0.0.1.
+// 177.0.0.1, a public address, where glibc reads 127.0.0.1. The system resolver may send these names to the machine's
+// DNS servers, so it is asked only when SAFEDIAL_SYSTEM_RESOLVER=1; by default only the test DNS server is.
 func TestIPv4Spellings(t *testing.T) {
 	env(t)
 	var mu sync.Mutex
 	attempts := 0
+	resolvers := []Resolver{dns.Resolver()}
+	if os.Getenv("SAFEDIAL_SYSTEM_RESOLVER") == "1" {
+		resolvers = append(resolvers, nil) // nil is net.DefaultResolver
+	}
 	for _, h := range []string{"127.1", "0x7f.1", "0x7f000001", "2130706433", "017700000001", "0177.0.0.1", "127.0.0.1.",
 		"localhost", "localhost.", "LOCALHOST", "[::1]", "0:0:0:0:0:0:0:1", "::ffff:7f00:1"} {
-		for _, r := range []Resolver{nil, dns.Resolver()} {
-			d := &Dialer{Resolver: r, Dialer: countingDialer(&attempts, &mu), Budget: 2 * time.Second}
-			addrs, err := d.Resolve(context.Background(), "tcp", strings.Trim(h, "[]"))
+		for _, r := range resolvers {
+			d := &Dialer{Resolver: r, Dialer: countingDialer(&attempts, &mu)}
+			// Resolve doesn't read Budget, so the deadline is the context's
+			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+			addrs, err := d.Resolve(ctx, "tcp", strings.Trim(h, "[]"))
+			cancel()
 			var re *RefusedError
 			var de *net.DNSError
 			switch {
