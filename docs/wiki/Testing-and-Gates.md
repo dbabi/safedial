@@ -110,9 +110,10 @@ The log, headed by the script that wrote it, is `results/bench-check-ab.txt`.
 
 The log is `results/compare-ssrf.txt`.
 
-In CI, the comparison run printed that log below its 3-line header with no difference, on Linux amd64 and arm64 (run 46453768749, Go 1.26.11).
-In the same run, staticcheck and govulncheck were clean on `compare/`.
-On a throwaway branch, one changed verdict in the log made the step fail on both legs, and `diff` printed that row (run 46453774738).
+In CI, the comparison run printed that log below its 3-line header with no difference (run 46537284539).
+It did so on every unit leg: Go 1.26.11 on Linux amd64 and arm64, macOS arm64 and Windows amd64, and Go 1.26.0 and 1.27.4 on Linux amd64.
+In the same run, staticcheck and govulncheck from `tools/go.mod` were clean on `compare/`.
+On a throwaway branch, one changed verdict in the log made the step fail on Linux amd64 and arm64, and `diff` printed that row (run 46453774738).
 By hand on the test Mac, an edit to the header alone left the step passing.
 An unused function in `compare/main.go` failed staticcheck in `compare/`, and staticcheck from the root passed it.
 
