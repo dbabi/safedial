@@ -144,3 +144,16 @@ Each entry: what was decided, and why. Newest last.
     columns were each benchmark's first run, not the median. The script's lint step failed only when gofmt or
     docs-lint did. `set -e` ignores a failure before `&&`, so a `go vet` or shellcheck failure let the step pass. Each
     check now returns on its own failure.
+
+33. **A Linux run kept as evidence starts on a branch at the Mac run's commit** (#31). `gh workflow run` takes a branch
+    or tag, not a commit, and without `--ref` it runs the head of `main`. The files' headers name the machine but not
+    the commit. So the Regenerate steps in Testing and Gates push the Mac run's commit as a branch, start the workflow
+    there, and check the run's `headSha` before they download. `--event workflow_dispatch` leaves out a pull
+    request's run of the same branch: its `headSha` is the branch head, but it tests the merge with `main`.
+    `gh run download` refuses to overwrite a file, so the steps empty both directories first. The rerun itself is #53.
+
+34. **A failed `results` leg uploads every `testdata/fuzz/` directory as its own artifact** (#31). A fuzz crash writes
+    its input there, outside the results directory, and the runner's checkout is gone when the job ends. `fuzz.yml`
+    fuzzes on amd64 only, so this workflow is the only one that fuzzes on arm64. The step is the one in `fuzz.yml`.
+    Its artifact, `crasher-linux-<arch>`, is separate, so `results-linux-<arch>` stays flat for `gh run download -D`.
+    It also holds any seeds committed under `testdata/fuzz/`; the crasher is the file that `fuzz.txt` names.

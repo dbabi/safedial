@@ -44,5 +44,6 @@ run fuzz.txt sh -c "go test -run '^\$' -fuzz '^FuzzCheck\$' -fuzztime $fuzztime 
 run bench.txt sh -c "go test -run '^\$' -bench 'Check|InterfacePrefixes|Resolve' -benchmem -count 5 . && go test -run '^\$' -bench 'Dial|HTTPGet' -benchtime 2000x -benchmem -count 5 ."
 run bench-summary.txt median bench.txt
 run compare-ssrf.txt sh -c "cd compare && go run ."
-grep -c '^--- PASS' "$out/test.txt" | sed 's/^/passing tests: /'
-grep -E '^(ok|FAIL)' "$out/test.txt" "$out/coverage.txt"
+cd "$out" # bare file names in the summary: the full path can name the user's home directory
+grep -c '^--- PASS' test.txt | sed 's/^/passing tests: /'
+grep -E '^(ok|FAIL)' test.txt coverage.txt

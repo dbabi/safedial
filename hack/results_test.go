@@ -1,8 +1,12 @@
 package hack
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
@@ -38,5 +42,43 @@ ok  	github.com/dbabi/safedial	1.000s
 		fmt.Sprintf(line, "BenchmarkResolve/safedial-no-own", 2000, 9429, 129)
 	if string(got) != want {
 		t.Errorf("got:\n%swant:\n%s", got, want)
+	}
+}
+
+// TestResultsLintStops: results.sh stops at a failed lint check, and a relative output directory is taken from the
+// caller's directory. Stubs stand in for go, gofmt and shellcheck, and only go vet fails.
+func TestResultsLintStops(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("hack/results.sh runs on Unix only")
+	}
+	script, err := filepath.Abs("results.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	bin := filepath.Join(dir, "bin")
+	if err := os.Mkdir(bin, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for name, body := range map[string]string{"go": `[ "$1" != vet ]`, "gofmt": "exit 0", "shellcheck": "exit 0"} {
+		if err := os.WriteFile(filepath.Join(bin, name), []byte("#!/bin/sh\n"+body+"\n"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cmd := exec.Command("sh", script, "1s", "out")
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "PATH="+bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	if log, err := cmd.CombinedOutput(); err == nil {
+		t.Errorf("results.sh exited 0 after go vet failed:\n%s", log)
+	}
+	lint, err := os.ReadFile(filepath.Join(dir, "out", "lint.txt"))
+	if err != nil {
+		t.Fatalf("lint.txt is not under the caller's directory: %v", err)
+	}
+	if lines := strings.Split(strings.TrimSpace(string(lint)), "\n"); lines[len(lines)-1] == "docs-lint: clean" {
+		t.Errorf("lint.txt ends with docs-lint: clean after go vet failed:\n%s", lint)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "out", "test.txt")); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("results.sh went on to test.txt after go vet failed (stat: %v)", err)
 	}
 }
