@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/netip"
+	"slices"
 	"testing"
 )
 
@@ -33,11 +34,10 @@ func sixToFourOf(v4 netip.Addr, low [10]byte) netip.Addr {
 }
 
 // FuzzCheck holds the checks to properties an independent reading of the RFCs gives, using the standard library's
-// own predicates as a second opinion.
+// own predicates as a second opinion. Its seeds are the corpus's addresses, so go test checks them all.
 func FuzzCheck(f *testing.F) {
-	for _, s := range []string{"8.8.8.8", "127.0.0.1", "169.254.169.254", "::ffff:1.2.3.4", "64:ff9b::808:808",
-		"2002:a9fe:a9fe::", "2001::1", "fd00:ec2::254", "2606:4700::1", "100.100.100.200", "fe80::1"} {
-		f.Add(netip.MustParseAddr(s).AsSlice())
+	for _, c := range loadCorpus(f) {
+		f.Add(netip.MustParseAddr(c.Addr).AsSlice()) // AsSlice drops the zone: fe80::1%eth0 seeds fe80::1
 	}
 	f.Fuzz(func(t *testing.T, b []byte) {
 		a, ok := addrFrom(b)
@@ -89,12 +89,16 @@ func FuzzCheck(f *testing.F) {
 	})
 }
 
-// FuzzResolve feeds arbitrary host strings and resolver answers to Resolve: it never panics, and what it returns is
-// exactly the answers, each passing Check, with no own address among them.
+// FuzzResolve feeds arbitrary host strings and resolver answers to Resolve, which must never panic. One answer that
+// fails Check or is an own address refuses the name, with a *RefusedError for the first such answer; otherwise Resolve
+// returns every answer, in order, duplicates dropped.
 func FuzzResolve(f *testing.F) {
 	f.Add("example.com", []byte{8, 8, 8, 8}, []byte{127, 0, 0, 1})
 	f.Add("[::1]", []byte{}, []byte{})
 	f.Add("10.0.0.1", []byte{1, 1, 1, 1}, []byte{})
+	f.Add("example.com", []byte{8, 8, 8, 8}, []byte{81, 2, 69, 77})
+	f.Add("example.com", []byte{8, 8, 8, 8}, netip.MustParseAddr("64:ff9b::5102:450a").AsSlice())
+	f.Add("example.com", []byte{8, 8, 8, 8}, netip.MustParseAddr("2002:5102:450a::1").AsSlice())
 	f.Fuzz(func(t *testing.T, host string, a1, a2 []byte) {
 		var answers []netip.Addr
 		for _, b := range [][]byte{a1, a2} {
@@ -105,18 +109,40 @@ func FuzzResolve(f *testing.F) {
 		own := netip.MustParsePrefix("81.2.69.10/24")
 		d := &Dialer{Resolver: fixed(answers), OwnAddrs: func() ([]netip.Prefix, error) { return []netip.Prefix{own}, nil }}
 		got, err := d.Resolve(context.Background(), "tcp", host)
-		if err != nil {
-			return
+		if a, lerr := netip.ParseAddr(host); lerr == nil {
+			answers = []netip.Addr{a} // a literal is checked without a lookup
 		}
-		for _, a := range got {
-			if Check(a) != nil || own.Contains(a) {
-				t.Fatalf("%q: resolved %v, which fails a check", host, got)
+		var want []netip.Addr
+		for _, a := range answers {
+			if Check(a) != nil || ownOrWrapsOwn(own, a) {
+				if re := (*RefusedError)(nil); !errors.As(err, &re) || re.Addr != a {
+					t.Fatalf("%q, answers %v: got %v, %v; want %s refused", host, answers, got, err, a)
+				}
+				return
 			}
-			if _, lit := netip.ParseAddr(host); lit != nil && !contains(answers, a) {
-				t.Fatalf("%q: %s is not an answer", host, a)
+			if !slices.Contains(want, a) {
+				want = append(want, a)
 			}
+		}
+		switch {
+		case len(want) == 0 && !errors.Is(err, ErrNoAddress):
+			t.Fatalf("%q, no answers: got %v, %v; want ErrNoAddress", host, got, err)
+		case len(want) > 0 && (err != nil || !slices.Equal(got, want)):
+			t.Fatalf("%q, answers %v: got %v, %v; want %v", host, answers, got, err, want)
 		}
 	})
+}
+
+// ownOrWrapsOwn is a in own, or a NAT64 or 6to4 address of one in own: Resolve checks the IPv4 address a wraps too.
+func ownOrWrapsOwn(own netip.Prefix, a netip.Addr) bool {
+	b := a.As16()
+	switch {
+	case wellKnownNAT64.Contains(a):
+		a = netip.AddrFrom4([4]byte(b[12:]))
+	case sixToFour.Contains(a):
+		a = netip.AddrFrom4([4]byte(b[2:6]))
+	}
+	return own.Contains(a)
 }
 
 type fixed []netip.Addr

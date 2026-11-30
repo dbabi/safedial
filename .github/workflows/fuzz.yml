@@ -1,6 +1,7 @@
 # Nightly, each fuzz target runs 1 h in its own job; a crash fails that job and uploads the crasher. Commit it to the
 # package's testdata/fuzz/<target>/ with the fix. Each job restores the target's corpus from the last run and saves it
-# again, so the nights add up.
+# again, so the nights add up. The cache drops an entry unused for 7 days, so each job also uploads the corpus, and a
+# copy of it is committed in testdata/fuzz/<target>/ too, where go test runs it as seeds on every push.
 name: fuzz
 on:
   schedule:
@@ -58,6 +59,13 @@ jobs:
         with:
           path: ${{ steps.corpus.outputs.dir }}
           key: fuzz-${{ matrix.target }}-${{ github.run_id }}
+      # to refresh the committed copy: gh run download <run> -n corpus-<target> -D <pkg>/testdata/fuzz/<target>
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: corpus-${{ matrix.target }}
+          path: ${{ steps.corpus.outputs.dir }}
+          if-no-files-found: ignore
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
