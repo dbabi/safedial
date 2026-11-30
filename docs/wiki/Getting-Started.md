@@ -6,6 +6,35 @@ You need Go 1.26 or later.
 go get github.com/dbabi/safedial@latest
 ```
 
+## The command
+
+`safedial check` resolves each target once and prints every answer's verdict. It never connects.
+
+```sh
+go install github.com/dbabi/safedial/cmd/safedial@latest
+safedial check '[::ffff:10.0.0.1]:80' 64:ff9b::a9fe:a9fe
+```
+
+```text
+[::ffff:10.0.0.1]:80 (::ffff:10.0.0.1)
+  ::ffff:10.0.0.1                          refused: ipv4-mapped of 10.0.0.1 (private)
+  verdict: refused
+64:ff9b::a9fe:a9fe
+  64:ff9b::a9fe:a9fe                       refused: nat64 of 169.254.169.254 (metadata)
+  verdict: refused
+```
+
+| Flag | Default | What it does |
+|---|---|---|
+| `-json` | off | Print JSON: each target with its answers, reasons and verdict. |
+| `-network` | `tcp` | The address family to check: `tcp4` or `tcp6` checks only one. |
+| `-nat64` | `off` | `auto` discovers the network's NAT64 prefixes; a comma-separated list sets them. |
+| `-allow` | none | Comma-separated prefixes that skip every check, as `Dialer.Allow`. |
+| `-timeout` | `10s` | Time for each lookup. |
+
+The exit status is 0 when every target is allowed, 1 when any is refused, and 2 on a usage or lookup error.
+A target is a URL, `host:port`, `[ipv6]:port` or an IP address.
+
 ## An HTTP client
 
 ```go

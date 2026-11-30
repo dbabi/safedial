@@ -90,3 +90,9 @@ Each entry: what was decided, and why. Newest last.
     its palette. `hack/mascot.py` draws every file from small grids with the standard library alone (zlib and struct
     for PNG), so there is no image editor state to lose, and a Go test checks the committed files are what it draws.
     The wordmark has a drop shadow instead of Snib's outline: an outline fills the 1 px gaps of a 5 x 7 font.
+
+20. **`safedial check` resolves once and checks each answer through the public API** (#3). It looks the name up with
+    the Dialer's resolver, then passes each answer to `Dialer.Resolve` as an IP literal, which runs the full check
+    (own addresses included) with no second lookup. So the command shows every answer's verdict, not only the first
+    refusal, and can't drift from what a dial would do. It never connects. Exit status 0/1/2 (allowed, refused,
+    error) makes it usable in scripts. NAT64 discovery is off by default because it sends a DNS query of its own.

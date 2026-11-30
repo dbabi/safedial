@@ -37,13 +37,13 @@ TLS, SNI and the `Host` header still use the name from the URL.
 - Refusal of private, loopback, link-local, metadata, CGNAT, reserved, NAT64-wrapped, 6to4-wrapped and IPv4-mapped addresses, and of the host's own addresses.
 - One typed reason per refusal, matched with `errors.Is`.
 - Tests against an in-process DNS server that serves a 102-address corpus, plus fuzz targets and benchmarks.
+- `safedial check <url>`, a command that prints each answer's verdict without connecting.
 
 **Not yet:**
 
 - Only its author has reviewed it.
 - No scheme, port or host allowlists. Add them around your `http.Client`.
 - HTTP/3 is not covered: QUIC does not dial through `DialContext`.
-- There is no command-line tool yet.
 
 ## Why
 
@@ -78,6 +78,13 @@ if errors.As(err, &refused) {
 	fmt.Println(refused) // safedial: refused 169.254.169.254 is metadata
 }
 fmt.Println(errors.Is(err, safedial.Metadata)) // true
+```
+
+To try the checks without writing Go, install the command. It resolves each name once and never connects:
+
+```sh
+go install github.com/dbabi/safedial/cmd/safedial@latest
+safedial check http://169.254.169.254/ 64:ff9b::a9fe:a9fe localhost
 ```
 
 For anything that takes a dial function, use `d.DialContext`.
@@ -125,7 +132,7 @@ Report security problems as [SECURITY.md](SECURITY.md) says.
 ## Roadmap
 
 1. **Done:** the checks, the pinned Dialer and Transport, typed reasons, the corpus, fuzz targets and benchmarks.
-2. **Next:** a command-line tool, `safedial check <url>`.
+2. **Done:** a command-line tool, `safedial check <url>`.
 3. **Planned:** corpus runners for more SSRF libraries.
 4. **Planned:** an independent review of the address lists.
 

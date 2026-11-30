@@ -1,11 +1,13 @@
 # Status
 
-Updated 2026-11-29.
+Updated 2026-11-30.
 
 ## v0: done
 
 What works (each backed by a file in `results/`):
 - `Dialer` (DialContext, Dial, Resolve, Transport), `Check`, `DiscoverNAT64`, typed `Reason` errors.
+- `safedial check` (cmd/safedial): per-answer verdicts, JSON, exit codes; never connects.
+- The repository follows agentbox's GitHub layout and docs standard; Pin, the mascot.
 - Test DNS server serving the 102-address corpus: all 77 bad DNS answers refused, 0 connection attempts
   (`results/test.txt`). Literal, IPv4-spelling, rebinding, redirect, TLS/SNI, own-address, budget and order tests pass
   under `-race`.
@@ -19,11 +21,10 @@ Regenerate everything: `hack/results.sh 60s` (about 6 minutes).
 
 ## Next
 
-1. A CLI: `safedial check <url>` printing the resolved answers and each verdict.
-2. Package the corpus for other libraries: a JSON schema note and a runner for Python `advocate` or similar.
-3. Optional `CachedInterfacePrefixes(ttl)` if a caller needs fewer allocations per dial.
-4. Linux run of the test suite (Go's pure resolver, glibc inet_aton spellings), e.g. in a Lima VM.
+1. Corpus runners for more SSRF libraries (#4).
+2. Optional `CachedInterfacePrefixes(ttl)` if a caller needs fewer allocations per dial.
+3. An independent review of the address lists.
 
 ## Blocked
 
-Nothing.
+- #5 and #6 need the owner: upload the social preview, and save the wiki's first page.
