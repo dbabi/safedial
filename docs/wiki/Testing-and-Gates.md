@@ -66,7 +66,7 @@ The log is `results/compare-ssrf.txt`.
 
 `TestWikiSync` runs `hack/wiki-sync.py` on `docs/wiki/` whenever `go test` finds python3.
 The script turned the 9 pages into 9 wiki pages, a sidebar and a footer. Each inline link was a URL, an anchor or a wiki page.
-In CI, both Linux legs logged `--- PASS: TestWikiSync` (run 46441898940, Go 1.26.11).
+In CI, both Linux legs logged `--- PASS: TestWikiSync` (run 46450528446, Go 1.26.11).
 
 Throwaway edits, by hand on the test Mac, with Go 1.26.11 and Python 3.14.7 (output in [#48](https://github.com/dbabi/safedial/pull/48)):
 
