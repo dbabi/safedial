@@ -34,9 +34,8 @@ From the run in `results/` (macOS arm64, Go 1.26.11):
 - **Fuzzing:** `FuzzCheck`, `FuzzResolve` and `FuzzParseQuery`, 60 seconds each, found nothing.
 - **Lint:** gofmt, go vet, shellcheck and `hack/docs-lint.sh` are clean.
 
-On Linux in CI, the same 82 answers were refused (run 46405799694, amd64 and arm64, Go 1.26.11).
-On macOS and Windows in CI, the 77 bad answers that the corpus had before #28 were refused (run 46431965754, Go 1.26.11).
-On each of the three, a dial to a closed loopback port failed as refused: `WSAECONNREFUSED` on Windows, `ECONNREFUSED` elsewhere.
+In CI, the same 82 answers were refused on Linux, macOS and Windows (run 46531555145, Go 1.26.11).
+On each of them, a dial to a closed loopback port failed as refused: `WSAECONNREFUSED` on Windows, `ECONNREFUSED` elsewhere.
 In the `system resolver (glibc)` step, glibc read `127.1`, `0x7f.1`, `0x7f000001`, `2130706433`, `017700000001` and `0177.0.0.1` as `127.0.0.1`.
 safedial refused each one as loopback.
 The step ran in a network namespace with only loopback, and `/etc/nsswitch.conf` listed only `files dns` for hosts.
@@ -71,9 +70,9 @@ By hand on the test Mac, not by `hack/results.sh`:
 | Test Mac, by hand, Go 1.26.11, output in [#47](https://github.com/dbabi/safedial/pull/47) | 16 | 3 | 3 |
 | CI, Linux amd64 and arm64, with the dummy interface | 8 | 2 | 2 |
 | CI, macOS arm64 | 9 | none, so the test skips | none |
-| CI, Windows amd64 | 6 | none, so the test skips | none |
+| CI, Windows amd64 | 4 | none, so the test skips | none |
 
-The CI rows are from run 46431965754.
+The CI rows are from run 46531555145.
 On the test Mac, by hand, `SAFEDIAL_MIN_OWN=99` makes the test fail, and `SAFEDIAL_MIN_OWN=3` lets it pass (output in [#47](https://github.com/dbabi/safedial/pull/47)).
 
 ## Benchmarks
