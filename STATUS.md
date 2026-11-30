@@ -17,14 +17,15 @@ What works (each backed by a file in `results/`):
 - Fuzz targets: `FuzzCheck`, `FuzzResolve`, `FuzzParseQuery`, 60 s each, clean (`results/fuzz.txt`).
 - Benchmarks and examples (`results/bench.txt`, `results/bench-summary.txt`, `example_test.go`).
 - README threat table and prior-art comparison, with a measured run against code.dny.dev/ssrf
-  (`results/compare-ssrf.txt`).
+  (`results/compare-ssrf.txt`). CI fails when the run's output drifts from that file, and runs staticcheck and
+  govulncheck on `compare/` too (DECISIONS 31; the CI result is in Testing and Gates).
 - gofmt, go vet, shellcheck clean; coverage 98.1%.
 
 Regenerate everything: `hack/results.sh 60s` (about 6 minutes).
 
 ## Next
 
-1. Corpus runners for more SSRF libraries (#4).
+1. Corpus runners for more SSRF libraries, each `results/` file under the compare step's drift check (#4).
 2. Milestone 6: CI on more platforms and Go versions, and Linux evidence (#30 to #34, #37).
 3. Optional `CachedInterfacePrefixes(ttl)` if a caller needs fewer allocations per dial (#35).
 4. An independent review of the address lists (#27).

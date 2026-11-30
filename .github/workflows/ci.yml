@@ -38,10 +38,15 @@ jobs:
           sudo unshare --net env SAFEDIAL_SYSTEM_RESOLVER=1 GODEBUG=netdns=cgo sh -c \
             'ip link set lo up && exec "$0" -test.run "^TestIPv4Spellings$" -test.v' "$RUNNER_TEMP/safedial.test" |
             tee /dev/stderr | grep -F '127.1 (system resolver): safedial: refused 127.1: 127.0.0.1 is loopback'
-      # the corpus run against code.dny.dev/ssrf: a pure function, no network
+      # the corpus run against code.dny.dev/ssrf: a pure function, no network. Its output must match
+      # results/compare-ssrf.txt below the 3 header lines that hack/results.sh writes, so a changed verdict fails here.
+      # shell: bash runs with pipefail, so a failed go run fails the step too.
       - name: compare
         working-directory: compare
-        run: go vet ./... && go run .
+        shell: bash
+        run: |
+          go vet ./...
+          go run . | diff - <(tail -n +4 ../results/compare-ssrf.txt)
   # the ruleset requires a check named test; this one passes only if every unit leg passed
   test:
     needs: unit
@@ -62,7 +67,14 @@ jobs:
         run: test -z "$(gofmt -l . | tee /dev/stderr)"
       - run: go vet ./...
       - run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./... # 2026.2.2
+      # ./... stops at compare/go.mod, and compare/ is the one module with a third-party dependency
+      - name: staticcheck compare/
+        working-directory: compare
+        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
       - run: shellcheck hack/*.sh
       # docs/STYLE.md: planning jargon, evidence outside Testing-and-Gates.md, private paths, broken relative links
       - run: hack/docs-lint.sh
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+      - name: govulncheck compare/
+        working-directory: compare
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...

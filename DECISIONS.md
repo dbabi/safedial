@@ -126,3 +126,15 @@ Each entry: what was decided, and why. Newest last.
     `/etc/nsswitch.conf` are `files dns` and that nscd isn't running. Only a local run with the variable set may send
     queries, and they carry only the test's spellings. Each lookup has its own 2 s context deadline: `Resolve` never
     reads `Budget`, so the `Budget` the test set limited nothing.
+
+31. **CI fails when the comparison drifts from `results/compare-ssrf.txt`, and lints and scans `compare/`** (#26).
+    `compare/main.go` exits 0 whatever it prints. So a Dependabot pull request that moved `code.dny.dev/ssrf` to a
+    version with other verdicts would pass CI, and the file and the prior-art comparison in Testing and Gates would go
+    stale. The compare step now pipes `go run .` into `diff` against the file below its 3 header lines.
+    `hack/results.sh` writes those: the command, then the date, machine and Go version, which differ on every run. The
+    rest is a pure function of the corpus and the two checks, so both legs must print the same bytes. `shell: bash`
+    runs the step with pipefail, so a `go run` that fails fails the step too. A pull request that changes a verdict
+    now rewrites the file, and so does one that adds a corpus case, since the summary line counts the cases. `./...`
+    stops at a nested module's `go.mod`, so the lint job's staticcheck and govulncheck saw only the root module, which
+    has no dependencies. Two more steps run them with `working-directory: compare`, in the one module with a
+    third-party dependency. #4's runners add a `diff` line to the step for each `results/` file they write.
