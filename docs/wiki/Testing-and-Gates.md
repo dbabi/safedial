@@ -33,7 +33,9 @@ From the run in `results/` (macOS arm64, Go 1.26.11):
 
 On Linux in CI, the same 77 answers were refused.
 In the `system resolver (glibc)` step, glibc read `127.1`, `0x7f.1`, `0x7f000001`, `2130706433`, `017700000001` and `0177.0.0.1` as `127.0.0.1`.
-safedial refused each one as loopback, and glibc found no such host for `127.0.0.1.` (run 46373757812, Linux amd64, Go 1.26.11).
+safedial refused each one as loopback.
+The step ran in a network namespace with only loopback, and `/etc/nsswitch.conf` listed only `files dns` for hosts.
+No DNS server was in reach: `127.0.0.1.` and `localhost.` failed with `Temporary failure in name resolution` (run 46380339450, Linux amd64, Go 1.26.11).
 The macOS run in `results/` predates the opt-in: its system resolver read `0177.0.0.1` as `177.0.0.1`.
 
 ## Benchmarks
