@@ -62,7 +62,7 @@ It also refuses what simple range lists let through:
 
 ## Quickstart
 
-You need Go 1.26 or later.
+You need Go 1.26.0 or later.
 
 ```sh
 go get github.com/dbabi/safedial@latest
