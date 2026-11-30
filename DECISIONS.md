@@ -238,5 +238,6 @@ Each entry: what was decided, and why. Newest last.
     changes a verdict now rewrites the file, and so does one that adds a corpus case, since the summary line counts
     the cases. `./...` stops at a nested module's `go.mod`, so the lint job's staticcheck and govulncheck saw only the
     root module, which has no dependencies. Two more steps run them with `working-directory: compare`, in the one
-    module with a third-party dependency. #4's runners add a `diff` line to the step for each `results/` file they
-    write.
+    module with a third-party dependency. They build the tools from `tools/go.mod`, as the root steps do
+    (DECISIONS 28). `-modfile` applies only to that build: each tool loads `compare/`'s packages with
+    `compare/go.mod`. #4's runners add a `diff` line to the step for each `results/` file they write.
