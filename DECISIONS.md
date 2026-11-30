@@ -126,3 +126,14 @@ Each entry: what was decided, and why. Newest last.
     `/etc/nsswitch.conf` are `files dns` and that nscd isn't running. Only a local run with the variable set may send
     queries, and they carry only the test's spellings. Each lookup has its own 2 s context deadline: `Resolve` never
     reads `Budget`, so the `Budget` the test set limited nothing.
+
+30. **The wiki conversion runs in `go test`, so every pull request tests it** (#24). No pull request ran
+    `hack/wiki-sync.py`: the `wiki` workflow runs it by hand and after a merge that changes the wiki. `docs-lint.sh`
+    catches a relative link to a missing file, but it skips fenced code blocks, and the script converts links there
+    too. So a broken link in a code block, or a change to the script, failed only on the first sync after the merge. `TestWikiSync` runs the script into a temporary directory,
+    as `TestMascotReproducible` runs `mascot.py`. So the `unit` job's `go test` step runs it with no change to
+    `ci.yml`, and so does a contributor's `go test ./...`. It skips where python3 is missing. The test checks the
+    output itself instead of trusting the script's own check: one page per file, `README.md` as `Home.md`, the sidebar
+    and the footer, and every inline link a URL, an anchor or a wiki page. It finds a link by its `](target)` alone.
+    The script's pattern needs the label too, so it skips a link whose label holds brackets and leaves it relative.
+    No page has one today; the test fails on one.
