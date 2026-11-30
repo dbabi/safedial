@@ -103,3 +103,11 @@ Each entry: what was decided, and why. Newest last.
     and a program that replaced `http.DefaultTransport` with another `RoundTripper` got a panic. A fresh Transport with
     the default settings has none of the hooks. The cost: settings a program changed on `http.DefaultTransport` don't
     carry over either; it sets them on the returned Transport.
+
+22. **Every piece of work is an issue, tracked as agentbox tracks it** (#21). Each issue has one `area/*`, one
+    `type/*` and one `priority/*` label and a milestone; milestone descriptions start with `Gate:`, so a milestone is
+    done when its gate holds, not when its issues run out. Every issue is on the private board, Project 2, with
+    agentbox's five Status columns. Work done before the repository tracked issues has closed retroactive issues (#11 to
+    #20, #25) that name the commit or release. A bug found after its milestone closed goes to an open milestone. A
+    security fix starts from a draft advisory instead of a public issue (#10, #40). GitHub's default `bug`,
+    `documentation` and `enhancement` labels were deleted: the `type/*` labels cover them, and agentbox has none.

@@ -17,8 +17,21 @@ safedial is v0. Changes that add a test case to the corpus are the most welcome.
 4. Wait for CI. The `test` and `lint` checks must be green.
 5. Squash merge.
 
-Each issue has one `area/*` label and one `type/*` label.
+Each issue has one `area/*` label, one `type/*` label and one `priority/*` label, and the milestone it belongs to.
 `needs-human` means it waits on the owner. `blocked` means it waits on another issue; say which one in a comment.
+A bug found after its milestone closed goes to an open milestone.
+
+The board is the GitHub project "safedial" (Project 2 of `dbabi`).
+Every issue is on it.
+An item moves Backlog, then Ready, then In progress, then In review, then Done.
+
+- Backlog: planned, not ready to start.
+- Ready: can start now. Issues labeled `needs-human` sit here until the owner does them.
+- In progress: someone works on it. Move it here when you push the branch.
+- In review: the pull request is open.
+- Done: the pull request is merged and the issue is closed.
+
+A security fix has no public issue: it starts from a draft advisory, as [SECURITY.md](../../SECURITY.md) says.
 
 A ruleset protects `main`. Every change goes through a pull request, and pull requests merge by squash only.
 Force pushes and branch deletion are blocked.

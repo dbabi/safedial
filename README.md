@@ -131,10 +131,12 @@ Report security problems as [SECURITY.md](SECURITY.md) says.
 
 ## Roadmap
 
-1. **Done:** the checks, the pinned Dialer and Transport, typed reasons, the corpus, fuzz targets and benchmarks.
-2. **Done:** a command-line tool, `safedial check <url>`.
-3. **Planned:** corpus runners for more SSRF libraries.
-4. **Planned:** an independent review of the address lists.
+1. **Checks and pinned dialing — done.** Released as v0.1.0.
+2. **Repository in the agentbox style — in progress.** The wiki and the social preview wait on the owner.
+3. **Command-line tool — done.** Released as v0.2.0.
+4. **Corpus runners — next.**
+5. **Independent review — planned.**
+6. **Hardening and evidence on every platform — in progress.** The `Transport()` fix shipped in v0.2.1.
 
 Details are in the [Roadmap][road].
 
