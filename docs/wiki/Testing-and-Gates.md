@@ -13,13 +13,14 @@ This page is the one place for test results. The raw logs are in [`results/`](..
 | Apple M5 Pro, macOS 26, Go 1.26.11 | `hack/results.sh`, which wrote everything below |
 
 All tests listen only on 127.0.0.1, ports 18130 to 18139, and never connect off the machine.
-By default they send nothing off it: every DNS query goes to the test DNS server.
+Each test server takes the first free port in that range.
+Two runs at once on one machine then take different ports.
+By default the tests send nothing off the machine: every DNS query goes to the test DNS server.
 With `SAFEDIAL_SYSTEM_RESOLVER=1`, `TestIPv4Spellings` also asks the system resolver.
 That resolver may send DNS queries for the test's host spellings to the machine's DNS servers.
 In CI, only the step `system resolver (glibc)` sets it, on Linux amd64.
 That step runs in a network namespace with only loopback, so CI sends nothing off the runner.
 Only a local run with the variable set may send DNS queries off the machine.
-Each test server takes the first free port in 18130 to 18139, so two runs at once on one machine take different ports.
 
 ## Results
 
@@ -39,7 +40,7 @@ The step ran in a network namespace with only loopback, and `/etc/nsswitch.conf`
 No DNS server was in reach: `127.0.0.1.` and `localhost.` failed with `Temporary failure in name resolution` (run 46380339450, Linux amd64, Go 1.26.11).
 The macOS run in `results/` predates the opt-in: its system resolver read `0177.0.0.1` as `177.0.0.1`.
 
-On the test Mac, by hand, two `go test -count=1 ./...` runs started together, and both passed (Go 1.26.11).
+On the test Mac, at `ee4c1e4`, by hand, two `go test -count=1 ./...` runs started together, and both passed (Go 1.26.11).
 While both ran, one run's root package held UDP 18130 and TCP 18130 and 18131.
 The other's held UDP 18131 and TCP 18132 and 18133.
 Three runs started together passed too.

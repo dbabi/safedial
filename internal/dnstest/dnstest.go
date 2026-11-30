@@ -42,10 +42,11 @@ type Server struct {
 // The test port range (DECISIONS 13 and 35).
 const firstPort, lastPort = 18130, 18139
 
-// first returns what listen returns for the first port in the test range where it succeeds.
-func first[T any](network string, listen func(network, addr string) (T, error)) (T, error) {
+// first returns what listen returns for the first port where it succeeds, trying the test range from start in steps
+// of step: from the bottom (firstPort, 1) or from the top (lastPort, -1).
+func first[T any](network string, start, step int, listen func(network, addr string) (T, error)) (T, error) {
 	var err error
-	for p := firstPort; p <= lastPort; p++ {
+	for p := start; firstPort <= p && p <= lastPort; p += step {
 		var l T
 		if l, err = listen(network, net.JoinHostPort("127.0.0.1", strconv.Itoa(p))); err == nil {
 			return l, nil
@@ -56,11 +57,15 @@ func first[T any](network string, listen func(network, addr string) (T, error)) 
 }
 
 // Listen listens for TCP on 127.0.0.1, on the first free port in the test range.
-func Listen() (net.Listener, error) { return first("tcp", net.Listen) }
+func Listen() (net.Listener, error) { return first("tcp", firstPort, 1, net.Listen) }
+
+// ListenTop is Listen from the top of the range down. Servers fill the range from the bottom, so a test that needs a
+// port where nothing listens can close this listener and dial its port.
+func ListenTop() (net.Listener, error) { return first("tcp", lastPort, -1, net.Listen) }
 
 // Start listens for UDP on 127.0.0.1, on the first free port in the test range, and serves until Close.
 func Start() (*Server, error) {
-	pc, err := first("udp", net.ListenPacket)
+	pc, err := first("udp", firstPort, 1, net.ListenPacket)
 	if err != nil {
 		return nil, err
 	}

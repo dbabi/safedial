@@ -59,7 +59,7 @@ Each entry: what was decided, and why. Newest last.
 12. **No scheme, port or host allowlists.** safeurl does those; they are URL policy, not dialing, and easy to add
     around an `http.Client`. Keeping safedial to the dial keeps the contract small.
 
-13. **Tests run their own DNS server (`internal/dnstest`, ~150 lines, no dependency)**, plus HTTP and TLS upstreams,
+13. **Tests run their own DNS server (`internal/dnstest`, ~220 lines, no dependency)**, plus HTTP and TLS upstreams,
     all on 127.0.0.1 in a fixed range, 18130 to 18139, kept clear of other local services. Each server takes the first
     free port in the range (35). The servers start on first use rather than in TestMain, because fuzz workers re-run
     the test binary: with one worker per CPU, they would use up the range.
@@ -136,5 +136,6 @@ Each entry: what was decided, and why. Newest last.
     because `httptest.NewUnstartedServer` first listens on a port the kernel picks. A run holds at most three UDP ports
     (a DNS server in each of three packages) and three TCP ports (the two upstreams and a refused-port probe), so three
     runs fit at once. With no port free, the tests fail with an error that names the range.
-    `TestRefusedPortReportsLastError` dials a port it found free and then closed; another run could take it in the
-    microseconds between.
+    `TestRefusedPortReportsLastError` needs a port where nothing listens. It takes one from the top of the range with
+    `ListenTop`, closes it and dials it. Servers fill the range from the bottom, so they reach that port only when the
+    range is nearly full. Another run's probe could hold it during the dial, but a probe is open for only microseconds.

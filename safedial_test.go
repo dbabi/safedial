@@ -35,9 +35,9 @@ var (
 	noOwn               = func() ([]netip.Prefix, error) { return nil, nil }
 )
 
-// listen listens for TCP on 127.0.0.1, on the first free port in the test range.
-func listen(t interface{ Fatal(...any) }) net.Listener {
-	l, err := dnstest.Listen()
+// listen listens for TCP on 127.0.0.1 in the test range, with dnstest.Listen or dnstest.ListenTop.
+func listen(t interface{ Fatal(...any) }, in func() (net.Listener, error)) net.Listener {
+	l, err := in()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,7 +47,7 @@ func listen(t interface{ Fatal(...any) }) net.Listener {
 // server is httptest.NewUnstartedServer on the first free port in the test range. NewUnstartedServer itself would
 // first listen on a port the kernel picks, outside the range.
 func server(h http.HandlerFunc) *httptest.Server {
-	return &httptest.Server{Listener: listen(fatal{}), Config: &http.Server{Handler: h}}
+	return &httptest.Server{Listener: listen(fatal{}, dnstest.Listen), Config: &http.Server{Handler: h}}
 }
 
 type fatal struct{}
@@ -551,9 +551,9 @@ func TestRefusedPortReportsLastError(t *testing.T) {
 	env(t)
 	d := &Dialer{Resolver: dns.Resolver(), Allow: loopback, OwnAddrs: noOwn}
 	dns.Set("closed.test", netip.MustParseAddr("127.0.0.1"))
-	l := listen(t) // a free port in the range: once it is closed, nothing listens there
+	l := listen(t, dnstest.ListenTop) // servers fill the range from the bottom: once this is closed, nothing listens there
 	port := l.Addr().(*net.TCPAddr).Port
-	l.Close() // shortcut: another run can take the port before the dial; probe from the top of the range if that flakes
+	l.Close() // shortcut: the dial connects if another run's probe holds the port just then, for a few microseconds
 	_, err := d.DialContext(context.Background(), "tcp", fmt.Sprintf("closed.test:%d", port))
 	var de *DialError
 	if !errors.As(err, &de) || !errors.Is(err, syscall.ECONNREFUSED) || de.Host != "closed.test" {
