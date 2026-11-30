@@ -16,7 +16,8 @@ What works (each backed by a file in `results/`):
   and `results/` predates it until #31).
 - Fuzz targets: `FuzzCheck`, `FuzzResolve`, `FuzzParseQuery`, 60 s each, clean (`results/fuzz.txt`). Every push runs
   their seeds: each corpus address for `FuzzCheck`, and the nightly corpus, committed in each package's
-  `testdata/fuzz/` (DECISIONS 25). `FuzzResolve` requires one bad answer, own addresses included, to refuse the name.
+  `testdata/fuzz/`. `FuzzResolve` requires one bad answer, own addresses included, to refuse the name (DECISIONS 25;
+  the CI result is in Testing and Gates, and `results/` predates it until #31).
 - Benchmarks and examples (`results/bench.txt`, `results/bench-summary.txt`, `example_test.go`).
 - README threat table and prior-art comparison, with a measured run against code.dny.dev/ssrf
   (`results/compare-ssrf.txt`).
