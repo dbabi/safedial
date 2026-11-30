@@ -2,6 +2,7 @@
 
 This page is the one place for test results. The raw logs are in [`results/`](../../results).
 `hack/results.sh` regenerates them, each with the command and the machine at the top.
+The one exception is `bench-check-ab.txt`, which compares two commits and starts with its own script.
 
 ## Where it runs
 
@@ -42,8 +43,7 @@ The run in [v0.2.1's `results/`](https://github.com/dbabi/safedial/blob/v0.2.1/r
 ## Benchmarks
 
 Medians of 5 runs on a shared laptop. Loopback numbers move by tens of percent between runs.
-This run shared the laptop with other jobs, at a load average of 20 to 31 on 18 cores.
-Its times are higher than those of the run in v0.2.1's `results/`.
+This run shared the laptop with other jobs.
 
 | Benchmark | Time | Allocations |
 |---|---|---|
@@ -54,6 +54,16 @@ Its times are higher than those of the run in v0.2.1's `results/`.
 
 Most of safedial's per-dial cost is reading the interface addresses. `Dialer.OwnAddrs` can supply a cached list.
 The full table is in `results/bench-summary.txt`.
+
+Every benchmark is slower than in [v0.2.1's run](https://github.com/dbabi/safedial/blob/v0.2.1/results/bench-summary.txt).
+One reason is the other jobs on the laptop: even `net.Dialer`, which runs no safedial code, went from 136 to 182 µs.
+`Check` has a second reason: since #28, it compares each address with 14 metadata entries, not 9.
+A NAT64 or 6to4 address goes through the list twice, once more for the IPv4 address inside.
+`Check` before #28 (`e469354`) and with it (`99eda25`) took turns on the laptop, 20 runs each on one core.
+For the four addresses not on the list, the median rose by 17 to 53 ns, or 15% to 27%.
+The NAT64 address rose the most.
+`fd00:ec2::254` rose by 4 ns: it is on the list, one entry further down than before.
+The log, headed by the script that wrote it, is `results/bench-check-ab.txt`.
 
 ## Prior-art comparison
 

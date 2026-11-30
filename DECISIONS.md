@@ -137,3 +137,10 @@ Each entry: what was decided, and why. Newest last.
     `classify` still refuses any zone before it reads the list, since a zoned address is scoped to one link whatever
     it is. So only the zone-less form, the one a DNS answer can carry, is `metadata`, and a corpus case pins the zoned
     form as `zoned`. #27 reviews the whole list against the providers' docs.
+
+27. **The metadata list stays one list, scanned in order for every address** (#28). So each new entry slows `Check`
+    for every address that is not on the list, not only for metadata addresses. A NAT64 or 6to4 address pays twice:
+    once for itself and once for the IPv4 address inside. Testing and Gates gives the cost of #28's five entries. The
+    laptop could not be made idle, so the code before and after #28 took turns on it, and the other jobs slowed both
+    alike. The cost is small next to a dial, which also reads the interface addresses and connects. A list per
+    address family would shorten each scan; it waits until a caller needs it.

@@ -70,8 +70,8 @@ type rng struct {
 
 func mp(s string, r Reason) rng { return rng{netip.MustParsePrefix(s), r} }
 
-// Cloud metadata endpoints. Most sit in a range refused anyway; they are listed so the reason says what they are, and
-// because two of them (Azure's WireServer and Alibaba's 100.100.100.200) are not in link-local space.
+// Cloud metadata endpoints. Most sit in a range refused anyway; they are listed so the reason says what they are.
+// Several are outside link-local space, and Azure's WireServer is in public space, so only this list refuses it.
 var metadata = []rng{
 	mp("169.254.169.254/32", Metadata),     // AWS, GCP, Azure IMDS, OpenStack, DigitalOcean, Oracle, Hetzner, ...
 	mp("169.254.170.2/32", Metadata),       // AWS ECS task metadata and credentials

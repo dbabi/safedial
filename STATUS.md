@@ -15,6 +15,7 @@ What works (each backed by a file in `results/`):
   glibc's resolver, in a network namespace with only loopback (DECISIONS 23; the CI result is in Testing and Gates).
 - Fuzz targets: `FuzzCheck`, `FuzzResolve`, `FuzzParseQuery`, 60 s each, clean (`results/fuzz.txt`).
 - Benchmarks and examples (`results/bench.txt`, `results/bench-summary.txt`, `example_test.go`).
+  `results/bench-check-ab.txt` measures what #28's longer metadata list costs `Check` (DECISIONS 27).
 - README threat table and prior-art comparison, with a measured run against code.dny.dev/ssrf
   (`results/compare-ssrf.txt`).
 - gofmt, go vet, shellcheck and docs-lint clean; coverage 97.6%.
