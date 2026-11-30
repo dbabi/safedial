@@ -8,6 +8,8 @@ What works (each backed by a file in `results/`):
 - `Dialer` (DialContext, Dial, Resolve, Transport; v0.2.1 builds the Transport fresh, see DECISIONS 21), `Check`, `DiscoverNAT64`, typed `Reason` errors.
 - `safedial check` (cmd/safedial): per-answer verdicts, JSON, exit codes; never connects.
 - The repository follows agentbox's GitHub layout and docs standard; Pin, the mascot.
+- The GitHub wiki mirrors `docs/wiki/`. `TestWikiSync` runs the conversion on every pull request (DECISIONS 30; the CI
+  result is in Testing and Gates, and `results/` predates it until #53).
 - Test DNS server serving the 108-address corpus: all 82 bad DNS answers refused, 0 connection attempts
   (`results/test.txt`). Literal, IPv4-spelling, rebinding, redirect, TLS/SNI, own-address, budget and order tests pass
   under `-race`.
@@ -42,4 +44,4 @@ Every piece of work has an issue on the board, the GitHub project "safedial". Mi
 
 ## Blocked
 
-- The owner: upload the social preview (#5), save the wiki's first page (#6), turn on the board's workflows (#23), publish the advisory (#40).
+- The owner: upload the social preview (#5), turn on the board's workflows (#23), publish the advisory (#40).

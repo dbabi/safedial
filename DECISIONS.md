@@ -212,3 +212,18 @@ Each entry: what was decided, and why. Newest last.
     the test also checks that a neighbour in its network is refused as `own-prefix`, counting an IPv6 network as at
     least its /64, as `ownCheck` does. That half of `ownCheck` had never run on real interface data. The test only
     resolves IP literals, so it connects nowhere, and a dummy interface drops whatever is routed to it.
+
+30. **The wiki conversion runs in `go test`, so every pull request tests it** (#24). No pull request ran
+    `hack/wiki-sync.py`: the `wiki` workflow runs it by hand and after a merge that changes the wiki. `docs-lint.sh`
+    catches a relative link to a missing file, but it skips fenced code blocks, and the script converts links there too.
+    So a link to a missing page in a code block, or a change that broke the script, failed only on the first sync after
+    the merge. `TestWikiSync` runs the script into a temporary directory, as `TestMascotReproducible` runs `mascot.py`.
+    So the `unit` job's `go test` step runs it with no change to `ci.yml`, and so does a contributor's `go test ./...`.
+    Go caches a test result by the files that the test process opens or stats, and only python3 reads the script, so the
+    test stats it: a change to the script alone reruns the test. It skips where python3 is missing. The test checks the
+    output itself instead of trusting the script's own check: one page per file, `README.md` as `Home.md`, the sidebar
+    and the footer, and every inline link a URL, an anchor or a wiki page. It finds a link by the `](` and the target
+    alone. The script's pattern needs the whole `[label](target)`, so it leaves a link relative when its label holds
+    brackets, a space follows the `(` or a title follows the target. No page has such a link today; the test fails on
+    each kind. A link in a code block to a missing file that is not a wiki page still passes: the script turns it into a
+    github.com URL, and nothing checks that URL.

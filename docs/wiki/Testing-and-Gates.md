@@ -110,6 +110,19 @@ The log, headed by the script that wrote it, is `results/bench-check-ab.txt`.
 
 The log is `results/compare-ssrf.txt`.
 
+## Wiki conversion
+
+`TestWikiSync` runs `hack/wiki-sync.py` on `docs/wiki/` whenever `go test` finds python3.
+The script turned the 9 pages into 9 wiki pages, a sidebar and a footer. Each inline link was a URL, an anchor or a wiki page.
+In CI, `TestWikiSync` passed on Linux amd64 and arm64, macOS arm64 and Windows amd64 (run 46534261922, Go 1.26.11).
+
+Throwaway edits, by hand on the test Mac, with Go 1.26.11 and Python 3.14.7 (output in [#48](https://github.com/dbabi/safedial/pull/48)):
+
+- A link to a missing page, `missing.md`, in a fenced code block of `Corpus.md` made the test fail. `hack/docs-lint.sh` passed on the same edit.
+- With the script's own check removed, the test still failed on that link.
+- The script leaves a link unconverted, and exits 0, when its label holds brackets, a space follows the `(` or a title follows the target. The test fails on each.
+- A change that broke `hack/wiki-sync.py`, and nothing else, made `go test -race ./hack` fail without `-count=1`. Without the test's `os.Stat` of the script, the same command printed `(cached)` and passed.
+
 ## Regenerate
 
 You need Go 1.26.0 or later, and shellcheck.
