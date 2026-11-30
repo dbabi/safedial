@@ -132,4 +132,5 @@ Each entry: what was decided, and why. Newest last.
     only for answers outside `Allow` would save the read on allowed dials. But a broken source would then fail only
     some dials, and a program whose tests dial only allowed upstreams would not see it. A test pins the error. Other
     new tests pin three promises that no test checked: `Allow` skips the own-address check (10), each `Resolve` calls
-    `OwnAddrs` once (9), and a ULA NAT64 prefix such as `fd00:64::/96` stays refused as `private` (6).
+    `OwnAddrs` once (9), and a ULA NAT64 prefix such as `fd00:64::/96` stays refused as `private`, as the
+    `Dialer.NAT64Prefixes` doc and the Checks page say.

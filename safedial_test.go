@@ -441,12 +441,13 @@ func TestOwnAddresses(t *testing.T) {
 	}
 }
 
-// TestOwnAddressesPerDial: each Resolve calls OwnAddrs once, so an address that reaches an interface after one dial is
-// refused at the next (DECISIONS 9).
+// TestOwnAddressesPerDial: each Resolve calls OwnAddrs once, not once per answer, so an address that reaches an
+// interface after one dial is refused at the next (DECISIONS 9).
 func TestOwnAddressesPerDial(t *testing.T) {
 	env(t)
 	ctx := context.Background()
 	a := netip.MustParseAddr("81.2.69.10")
+	dns.Set("per-dial.test", a, netip.MustParseAddr("81.2.69.11")) // a second call, for the second answer, refuses it
 	calls := 0
 	d := &Dialer{Resolver: dns.Resolver(), OwnAddrs: func() ([]netip.Prefix, error) {
 		calls++
@@ -455,8 +456,8 @@ func TestOwnAddressesPerDial(t *testing.T) {
 		}
 		return []netip.Prefix{netip.PrefixFrom(a, 24)}, nil
 	}}
-	if _, err := d.Resolve(ctx, "tcp", a.String()); err != nil || calls != 1 {
-		t.Errorf("first dial: %v after %d OwnAddrs calls, want allowed after 1", err, calls)
+	if got, err := d.Resolve(ctx, "tcp", "per-dial.test"); err != nil || len(got) != 2 || calls != 1 {
+		t.Errorf("first dial: %v %v after %d OwnAddrs calls, want both answers after 1", got, err, calls)
 	}
 	if _, err := d.Resolve(ctx, "tcp", a.String()); !errors.Is(err, OwnAddress) || calls != 2 {
 		t.Errorf("second dial: %v after %d OwnAddrs calls, want own-address after 2", err, calls)
