@@ -46,6 +46,8 @@ A change that makes safedial allow an address it refused before needs three thin
 
 A change that refuses more needs a corpus case and a test that shows the old code let it through.
 
+A new corpus case changes the output of `compare/` too. CI fails until `results/compare-ssrf.txt` matches it: see [Corpus](Corpus.md#other-libraries).
+
 ## Commit messages
 
 The first line is `area: what changed`, in the present tense, with the issue number: `check: refuse the AWS EKS Pod Identity address (#12)`.

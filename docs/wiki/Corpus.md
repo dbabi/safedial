@@ -25,6 +25,7 @@ The `allowed` cases check that it does not refuse too much: NAT64 and 6to4 of pu
 - `TestCheckCorpus` runs every case through `Check`.
 - `TestDNSCorpus` serves every case from the in-process DNS server, alone and next to a good answer, and dials it.
 - `TestLiteralCorpus` dials every refused case as an IP literal.
+- `FuzzCheck` takes every case's address as a seed, so each `go test` checks its properties on all of them. For an IPv4 case, it also checks the case's NAT64, 6to4 and mapped forms.
 
 ## Other libraries
 
@@ -35,3 +36,6 @@ cd compare && go run .
 ```
 
 To add a library, add a column there. Keep it to checks that need no network.
+
+CI runs it on every pull request and every push to `main`. The step fails when the output differs from `results/compare-ssrf.txt` below the file's 3-line header.
+So a pull request that adds a case or changes a verdict also rewrites that file. `hack/results.sh` rewrites it, with the rest of `results/`.

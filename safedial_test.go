@@ -1,6 +1,7 @@
 package safedial
 
 import (
+	"cmp"
 	"context"
 	"crypto/tls"
 	"crypto/x509"
@@ -14,7 +15,9 @@ import (
 	"net/http/httptest"
 	"net/netip"
 	"os"
+	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -314,7 +317,7 @@ func TestRedirectChecked(t *testing.T) {
 
 // TestRebinding: the name answers a permitted address on its first resolution and the metadata address after. The
 // pinned dial resolves once and connects to what it checked. A check-then-dial-by-name client resolves twice and its
-// connection goes to the rebound address.
+// dial goes to the rebound address, where a ControlContext hook stops it before it connects.
 func TestRebinding(t *testing.T) {
 	env(t)
 	const name = "rebind.test"
@@ -369,7 +372,8 @@ func TestRebinding(t *testing.T) {
 	if want := fmt.Sprintf("169.254.169.254:%d", httpPort); dialed != want {
 		t.Errorf("naive client dialed %q; this test expects it to show the rebinding hole (%s)", dialed, want)
 	}
-	t.Logf("check-then-dial-by-name connected to %s after checking 127.0.0.1; %d queries", dialed, dns.Queries(name))
+	t.Logf("check-then-dial-by-name dialed %s after checking 127.0.0.1 and was stopped before connecting; %d queries",
+		dialed, dns.Queries(name))
 }
 
 // TestTLSKeepsHostName: the pinned connection goes to 127.0.0.1, yet SNI, the certificate check and Host use the
@@ -444,15 +448,70 @@ func TestOwnAddresses(t *testing.T) {
 	}
 }
 
-// TestRealInterfaces refuses every address this machine has that passes the static checks.
+// TestOwnAddressesPerDial: each Resolve calls OwnAddrs once, not once per answer, so an address that reaches an
+// interface after one dial is refused at the next (DECISIONS 9).
+func TestOwnAddressesPerDial(t *testing.T) {
+	env(t)
+	ctx := context.Background()
+	a := netip.MustParseAddr("81.2.69.10")
+	dns.Set("per-dial.test", a, netip.MustParseAddr("81.2.69.11")) // a second call, for the second answer, refuses it
+	calls := 0
+	d := &Dialer{Resolver: dns.Resolver(), OwnAddrs: func() ([]netip.Prefix, error) {
+		calls++
+		if calls == 1 {
+			return nil, nil
+		}
+		return []netip.Prefix{netip.PrefixFrom(a, 24)}, nil
+	}}
+	if got, err := d.Resolve(ctx, "tcp", "per-dial.test"); err != nil || len(got) != 2 || calls != 1 {
+		t.Errorf("first dial: %v %v after %d OwnAddrs calls, want both answers after 1", got, err, calls)
+	}
+	if _, err := d.Resolve(ctx, "tcp", a.String()); !errors.Is(err, OwnAddress) || calls != 2 {
+		t.Errorf("second dial: %v after %d OwnAddrs calls, want own-address after 2", err, calls)
+	}
+}
+
+// TestAllowOverOwnAddresses: Allow skips the own-address check too (DECISIONS 10), but an OwnAddrs error fails the dial
+// even when Allow covers every answer (DECISIONS 24).
+func TestAllowOverOwnAddresses(t *testing.T) {
+	env(t)
+	ctx := context.Background()
+	own := func() ([]netip.Prefix, error) { return []netip.Prefix{netip.MustParsePrefix("81.2.69.10/24")}, nil }
+	allow := []netip.Prefix{netip.MustParsePrefix("81.2.69.0/24")}
+	plain := &Dialer{Resolver: dns.Resolver(), OwnAddrs: own}
+	d := &Dialer{Resolver: dns.Resolver(), Allow: allow, OwnAddrs: own}
+	for s, r := range map[string]Reason{"81.2.69.10": OwnAddress, "81.2.69.77": OwnPrefix} {
+		if _, err := plain.Resolve(ctx, "tcp", s); !errors.Is(err, r) {
+			t.Errorf("%s without Allow: %v, want %s", s, err, r)
+		}
+		if got, err := d.Resolve(ctx, "tcp", s); err != nil || !slices.Equal(got, []netip.Addr{netip.MustParseAddr(s)}) {
+			t.Errorf("%s under Allow: %v %v, want it allowed", s, got, err)
+		}
+	}
+	boom := errors.New("boom")
+	bad := &Dialer{Resolver: dns.Resolver(), Allow: allow, OwnAddrs: func() ([]netip.Prefix, error) { return nil, boom }}
+	if _, err := bad.Resolve(ctx, "tcp", "81.2.69.10"); !errors.Is(err, boom) || err.Error() != "safedial: own addresses: boom" {
+		t.Errorf("OwnAddrs error under Allow: %v, want safedial: own addresses: boom", err)
+	}
+}
+
+// TestRealInterfaces refuses every address this machine has that passes the static checks, and a neighbour of each in
+// its network. SAFEDIAL_MIN_OWN is how many such addresses the machine must have; CI's Linux legs add 2.
 func TestRealInterfaces(t *testing.T) {
 	env(t)
+	need, err := strconv.Atoi(cmp.Or(os.Getenv("SAFEDIAL_MIN_OWN"), "0"))
+	if err != nil {
+		t.Fatalf("SAFEDIAL_MIN_OWN: %v", err)
+	}
 	own, err := InterfacePrefixes()
 	if err != nil {
 		t.Fatal(err)
 	}
+	isOwn := func(b netip.Addr) bool {
+		return slices.ContainsFunc(own, func(p netip.Prefix) bool { return p.Addr().WithZone("") == b })
+	}
 	d := &Dialer{}
-	n := 0
+	n, neighbours := 0, 0
 	for _, p := range own {
 		a := p.Addr().WithZone("")
 		if Check(a) != nil {
@@ -463,8 +522,32 @@ func TestRealInterfaces(t *testing.T) {
 		if !errors.Is(err, OwnAddress) {
 			t.Errorf("own %s: %v", a, err)
 		}
+		bits := p.Bits()
+		if a.Is6() && bits > 64 {
+			bits = 64 // as in ownCheck
+		}
+		lan, _ := a.Prefix(bits)
+		for _, b := range []netip.Addr{a.Next(), a.Prev()} {
+			if !lan.Contains(b) || Check(b) != nil || isOwn(b) {
+				continue // outside the network (a /32 has no neighbour), refused by the static checks, or one of ours
+			}
+			if _, err := d.Resolve(context.Background(), "tcp", b.String()); errors.Is(err, OwnPrefix) {
+				neighbours++
+			} else {
+				t.Errorf("%s, a neighbour of own %s: %v, want %s", b, p, err, OwnPrefix)
+			}
+			break
+		}
 	}
-	t.Logf("%d interface prefixes, %d pass the static checks and were refused as own", len(own), n)
+	t.Logf("%d interface prefixes, %d pass the static checks and were refused as own; %d neighbours, as own-prefix",
+		len(own), n, neighbours)
+	if n < need {
+		t.Fatalf("SAFEDIAL_MIN_OWN is %d, but only %d addresses pass the static checks", need, n)
+	}
+	if n == 0 {
+		t.Skip("no interface address passes the static checks, so there is no own address to refuse; " +
+			"SAFEDIAL_MIN_OWN sets how many there must be")
+	}
 }
 
 func TestIPNetPrefixes(t *testing.T) {
@@ -555,8 +638,12 @@ func TestRefusedPortReportsLastError(t *testing.T) {
 	port := l.Addr().(*net.TCPAddr).Port
 	l.Close() // shortcut: the dial connects if another run's probe holds the port just then, for a few microseconds
 	_, err := d.DialContext(context.Background(), "tcp", fmt.Sprintf("closed.test:%d", port))
+	refused := syscall.ECONNREFUSED
+	if runtime.GOOS == "windows" {
+		refused = 10061 // WSAECONNREFUSED: Go's syscall.ECONNREFUSED there is an invented errno that no connect returns
+	}
 	var de *DialError
-	if !errors.As(err, &de) || !errors.Is(err, syscall.ECONNREFUSED) || de.Host != "closed.test" {
+	if !errors.As(err, &de) || !errors.Is(err, refused) || de.Host != "closed.test" {
 		t.Errorf("got %v", err)
 	}
 }
@@ -600,7 +687,9 @@ func TestFamilies(t *testing.T) {
 func TestNAT64Prefixes(t *testing.T) {
 	env(t)
 	nsp := netip.MustParsePrefix("2a00:1098:2c::/96")
-	d := &Dialer{Resolver: dns.Resolver(), OwnAddrs: noOwn, NAT64Prefixes: []netip.Prefix{nsp, netip.MustParsePrefix("2a00:1098:2d::/64")}}
+	ula := netip.MustParsePrefix("fd00:64::/96") // a ULA NAT64 prefix, inside fc00::/7
+	d := &Dialer{Resolver: dns.Resolver(), OwnAddrs: noOwn,
+		NAT64Prefixes: []netip.Prefix{nsp, netip.MustParsePrefix("2a00:1098:2d::/64"), ula}}
 	plain := &Dialer{Resolver: dns.Resolver(), OwnAddrs: noOwn}
 	ctx := context.Background()
 	// without the prefixes each address looks like any global address: the network's prefix must be configured
@@ -622,6 +711,12 @@ func TestNAT64Prefixes(t *testing.T) {
 		if _, err := plain.Resolve(ctx, "tcp", tc.addr); err != nil {
 			t.Errorf("%s without the prefix: %v", a, err)
 		}
+	}
+	// a prefix inside a refused range stays refused under that range's reason: the range table runs before NAT64Prefixes
+	_, err := d.Resolve(ctx, "tcp", "fd00:64::808:808")
+	var re *RefusedError
+	if !errors.As(err, &re) || re.Reason != Private || re.Inner.IsValid() {
+		t.Errorf("fd00:64::808:808 under %s: %v, want private, not unwrapped to 8.8.8.8", ula, err)
 	}
 	// embedded4 accepts only RFC 6052 lengths
 	if _, ok := embedded4(netip.MustParseAddr("2a00:1098:2c::1"), netip.MustParsePrefix("2a00:1098:2c::/80")); ok {

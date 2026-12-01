@@ -1,0 +1,492 @@
+$ sh -eu <<'EOF'
+a=e469354 b=99eda25 rounds=20
+t=$(mktemp -d /tmp/safedial-ab.XXXXXX)
+for c in $a $b; do
+	mkdir "$t/$c"
+	git archive "$c" | tar -x -C "$t/$c"
+	(cd "$t/$c" && go test -c -o "$t/$c.test" .)
+done
+echo "# before: $(uptime)"
+i=0
+while [ "$i" -lt "$rounds" ]; do
+	i=$((i + 1))
+	order="$a $b"
+	if [ $((i % 2)) -eq 0 ]; then order="$b $a"; fi
+	for c in $order; do
+		echo "commit: $c"
+		"$t/$c.test" -test.run '^$' -test.bench '^BenchmarkCheck$' -test.benchmem -test.cpu 1
+	done
+done >"$t/raw"
+cat "$t/raw"
+echo "# after: $(uptime)"
+echo
+echo "# median ns/op of the $rounds runs of each commit"
+awk -v a="$a" -v b="$b" '
+function median(c, k,    m, i, j, x, s) {
+	m = n[c, k]
+	for (i = 1; i <= m; i++) s[i] = v[c, k, i]
+	for (i = 2; i <= m; i++) { x = s[i]; for (j = i - 1; j >= 1 && s[j] > x; j--) s[j + 1] = s[j]; s[j + 1] = x }
+	return m % 2 ? s[(m + 1) / 2] : (s[m / 2] + s[m / 2 + 1]) / 2
+}
+/^commit:/ { c = $2 }
+/^BenchmarkCheck\// { if (!($1 in seen)) { seen[$1] = 1; names[++nn] = $1 }; v[c, $1, ++n[c, $1]] = $3 }
+END {
+	printf "%-36s %8s %8s  %s\n", "", a, b, "difference"
+	for (i = 1; i <= nn; i++) {
+		k = names[i]; x = median(a, k); y = median(b, k)
+		printf "%-36s %8.1f %8.1f  %+.1f ns (%+.0f%%)\n", k, x, y, y - x, 100 * (y - x) / x
+	}
+}' "$t/raw"
+EOF
+# 2026-11-30T11:48:54Z, Darwin arm64, go version go1.26.11 darwin/arm64
+
+# before:  4:48  up 1 day, 17:10, 2 users, load averages: 25.90 31.09 30.34
+commit: e469354
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	16979670	        91.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	11195935	       123.6 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	11888710	       107.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 5995748	       197.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	18064297	        71.29 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: 99eda25
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	11853236	       134.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 7868028	       148.7 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	 6659827	       154.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 5682801	       221.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	14841032	        78.15 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: 99eda25
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	12143494	       108.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	11625559	       132.3 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	10199755	       111.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 5059255	       200.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	26288020	        56.49 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: e469354
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	13406871	        83.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 9340159	       109.5 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	11245080	       101.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 5855714	       199.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	18524557	        65.69 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: e469354
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	14660136	        90.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	11735295	       123.4 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	12435055	       115.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 5748194	       202.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	18601214	        74.35 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: 99eda25
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	10535271	       120.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 7928454	       150.1 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	10607030	       124.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 5097986	       237.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	17266279	        70.93 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: 99eda25
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	12139988	       121.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	10247253	       130.5 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	 9760388	       103.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 5927230	       217.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	17040441	        64.53 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: e469354
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	15139972	        89.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	11609275	       137.6 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	13583329	       110.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 5912830	       197.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	17806971	        61.07 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: e469354
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	13496888	        87.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	12219217	       135.4 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	12464370	       114.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 6015516	       192.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	13560764	        81.78 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: 99eda25
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	 8599671	       137.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 8802802	       154.9 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	 9925027	       123.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 5525110	       276.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	13174470	        93.40 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: 99eda25
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	11011110	       117.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 7740691	       148.7 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	 9113514	       140.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 4712610	       279.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	15808045	        67.23 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: e469354
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	14302776	        88.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	11725257	       112.2 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	10882399	       111.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 6055948	       192.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	17876638	        67.26 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: e469354
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	14438036	        88.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	11192863	       108.4 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	12077476	       105.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 6494044	       191.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	14869183	        76.65 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: 99eda25
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	12100677	       115.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 9118735	       133.4 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	 8459844	       133.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 4654350	       312.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	10576611	       106.6 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: 99eda25
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	12096636	       123.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	10597843	       121.7 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	 9161965	       150.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 5223519	       320.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	17307764	        80.29 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: e469354
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	14202745	       113.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 7121989	       174.1 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	 9457398	       126.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 5766489	       215.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	15756187	        79.37 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: e469354
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	13565740	       127.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 8493000	       131.4 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	12085453	        98.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 6365562	       209.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	16140493	       103.6 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: 99eda25
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	10733295	       133.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 7500792	       176.4 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	 8744148	       123.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 5166799	       246.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	16715701	        83.50 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: 99eda25
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	11000998	       121.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 9243033	       144.0 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	 9748742	       126.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 5135641	       227.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	17254074	        78.17 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: e469354
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	13674784	       127.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 8966898	       130.0 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	10983097	       109.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 6021717	       232.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	15091808	        92.00 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: e469354
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	13820161	       111.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	10622727	       108.5 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	12029366	       117.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 6590014	       199.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	14273932	        78.55 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: 99eda25
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	11266670	       112.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 7581666	       138.1 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	 9848082	       134.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 4937116	       250.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	14382214	        83.48 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: 99eda25
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	10991019	       119.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 7428216	       140.6 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	 8560148	       136.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 4089472	       254.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	13936431	        75.39 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: e469354
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	14317359	       114.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 9388788	       125.2 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	 8945703	       185.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 4275433	       277.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	15832282	        69.88 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: e469354
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	13491267	       105.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	11892957	        97.91 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	14576108	        96.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 6228424	       194.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	18276754	        64.56 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: 99eda25
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	11177788	       119.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 9163053	       161.2 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	10581403	       119.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 4666770	       284.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	16902906	        89.28 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: 99eda25
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	11621726	       109.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	10059750	       135.8 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	10047231	       120.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 5555577	       237.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	13853520	        87.44 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: e469354
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	14593561	        99.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	11065784	       113.6 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	12906024	       103.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 5731119	       209.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	17616865	        69.81 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: e469354
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	13884274	        91.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	10513254	       114.3 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	11498625	        99.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 6302001	       186.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	18069930	        65.05 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: 99eda25
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	11583243	       116.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 9967843	       120.9 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	10104103	       128.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 4860399	       266.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	16356164	        80.73 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: 99eda25
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	11142970	       107.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 9493976	       128.2 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	 9429368	       121.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 4678208	       245.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	15846932	        76.40 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: e469354
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	13721466	        96.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	11218150	       108.9 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	10282257	       108.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 5955316	       192.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	17212578	        63.12 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: e469354
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	15901779	        75.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	11759229	       104.7 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	12590504	       120.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 6379440	       190.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	16434021	        78.50 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: 99eda25
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	10790970	       143.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 9490314	       147.7 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	10718878	       117.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 4657226	       252.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	15957003	        83.95 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: 99eda25
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	11491234	       112.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 7754647	       155.3 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	10227304	       133.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 5135052	       294.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	17176350	        77.26 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: e469354
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	14927120	        86.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	10656408	       110.2 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	12723157	       114.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 4758634	       243.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	 9551341	       105.1 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: e469354
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	13552276	        98.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 9109161	       125.1 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	12974538	        94.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 6592728	       225.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	13792411	        84.86 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: 99eda25
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	12324836	       106.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 9250117	       133.7 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	 9939986	       126.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 5359130	       230.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	17783870	        68.67 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: 99eda25
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	11284381	       116.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 9022281	       176.0 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	10503561	       147.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 4784574	       259.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	16500987	        94.39 ns/op	      80 B/op	       1 allocs/op
+PASS
+commit: e469354
+goos: darwin
+goarch: arm64
+pkg: github.com/dbabi/safedial
+cpu: Apple M5 Pro
+BenchmarkCheck/8.8.8.8         	13771785	       124.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/192.168.1.1     	 8287479	       140.3 ns/op	      80 B/op	       1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111         	12594430	       109.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/64:ff9b::808:808             	 6377342	       186.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCheck/fd00:ec2::254                	10150387	       113.1 ns/op	      80 B/op	       1 allocs/op
+PASS
+# after:  4:53  up 1 day, 17:15, 2 users, load averages: 36.64 34.58 32.02
+
+# median ns/op of the 20 runs of each commit
+                                      e469354  99eda25  difference
+BenchmarkCheck/8.8.8.8                   94.0    118.3  +24.3 ns (+26%)
+BenchmarkCheck/192.168.1.1              118.8    142.3  +23.5 ns (+20%)
+BenchmarkCheck/2606:4700:4700::1111     109.3    126.2  +16.9 ns (+15%)
+BenchmarkCheck/64:ff9b::808:808         198.7    251.9  +53.2 ns (+27%)
+BenchmarkCheck/fd00:ec2::254             75.5     79.2  +3.7 ns (+5%)
