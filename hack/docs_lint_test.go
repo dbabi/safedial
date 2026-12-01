@@ -95,3 +95,22 @@ func TestDocsLintRepo(t *testing.T) {
 		t.Errorf("hack/docs-lint.sh fails on the repo docs:\n%s", strings.Join(got, "\n"))
 	}
 }
+
+// TestDocsLintDesign: with no files, the script applies its privacy rules to docs/design/*.md. A copy of it runs in a
+// tree that holds only that copy and one design page; the pages the tree lacks give no findings.
+func TestDocsLintDesign(t *testing.T) {
+	script, err := os.ReadFile("docs-lint.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	os.Mkdir(filepath.Join(root, "hack"), 0o755)
+	os.MkdirAll(filepath.Join(root, "docs", "design"), 0o755)
+	os.WriteFile(filepath.Join(root, "hack", "docs-lint.sh"), script, 0o755)
+	os.WriteFile(filepath.Join(root, "docs", "design", "page.md"), []byte("Run it from /"+"Users/someone/src.\n"), 0o644)
+	t.Chdir(filepath.Join(root, "hack"))
+	want := "docs/design/page.md:1: author-path"
+	if got := strings.Join(runDocsLint(t), "\n"); got != want {
+		t.Errorf("findings:\n%s\nwant:\n%s", got, want)
+	}
+}

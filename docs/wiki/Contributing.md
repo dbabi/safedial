@@ -1,6 +1,6 @@
 # Contributing
 
-safedial is v0. Changes that add a test case to the corpus are the most welcome.
+safedial is v0. New corpus cases are welcome; [Corpus](Corpus.md) gives the format.
 
 ## The short version
 
@@ -21,8 +21,9 @@ Each issue has one `area/*` label, one `type/*` label and one `priority/*` label
 `needs-human` means it waits on the owner. `blocked` means it waits on another issue; say which one in a comment.
 A bug found after its milestone closed goes to an open milestone.
 
-The board is the GitHub project "safedial" (Project 2 of `dbabi`).
-Every issue is on it.
+The board is the GitHub project "safedial" (Project 2 of `dbabi`). It is private until the owner opens it.
+Until then, outside contributors find open work on the [milestones page](https://github.com/dbabi/safedial/milestones). Each milestone lists its issues, and each issue says when it is done.
+Every issue is on the board.
 An item moves Backlog, then Ready, then In progress, then In review, then Done.
 
 - Backlog: planned, not ready to start.

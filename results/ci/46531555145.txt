@@ -1,0 +1,77 @@
+$ gh run view 46531555145 -R dbabi/safedial --json workflowName,event,headBranch,headSha,createdAt,updatedAt,conclusion
+# workflow ci, event pull_request, branch issue-32-ci-platforms, commit ed1f7ea8b9ba56c7fcede574cadb2095cfc302a1, 2026-11-30T22:53:53Z to 2026-11-30T22:56:29Z, success
+$ gh run view 46531555145 -R dbabi/safedial --log
+# job lint: runner image ubuntu-26.04 20261122.9.1, go1.26.11 linux/amd64
+# job unit (ubuntu-26.04, go 1.26.0): runner image ubuntu-26.04 20261122.9.1, go1.26.0 linux/amd64
+# job unit (ubuntu-26.04-arm): runner image ubuntu-26.04-arm 20261122.195.1, go1.26.11 linux/arm64
+# job unit (windows-2025): runner image windows-2025-vs2026 20261123.321.1, go1.26.11 windows/amd64
+# job unit (ubuntu-26.04, go stable): runner image ubuntu-26.04 20261122.9.1, go1.27.4 linux/amd64
+# job unit (macos-26): runner image macos-26-arm64 20261123.0526.1, go1.26.11 darwin/arm64
+# job unit (ubuntu-26.04): runner image ubuntu-26.04 20261122.9.1, go1.26.11 linux/amd64
+# job test: runner image ubuntu-26.04 20261122.9.1
+# Below: the lines behind what docs/wiki/Testing-and-Gates.md and docs/design/ cite this run for, with some context,
+# as gh prints them (job, step, time, text), without ANSI colour codes. "--" stands for the lines left out.
+
+unit (ubuntu-26.04-arm)	UNKNOWN STEP	2026-11-30T22:54:13.0371070Z go version go1.26.11 linux/arm64
+--
+unit (ubuntu-26.04-arm)	UNKNOWN STEP	2026-11-30T22:54:18.3737244Z sudo ip addr add 81.2.69.10/24 dev safedial0
+unit (ubuntu-26.04-arm)	UNKNOWN STEP	2026-11-30T22:54:18.3737580Z sudo ip addr add 2a01:4f8:c010:1234::5/64 dev safedial0
+unit (ubuntu-26.04-arm)	UNKNOWN STEP	2026-11-30T22:54:18.3737915Z echo SAFEDIAL_MIN_OWN=2 >> "$GITHUB_ENV"
+--
+unit (ubuntu-26.04-arm)	UNKNOWN STEP	2026-11-30T22:54:18.4406286Z go test -race -count=1 -v ./...
+--
+unit (ubuntu-26.04-arm)	UNKNOWN STEP	2026-11-30T22:54:21.6331007Z     safedial_test.go:218: 82 bad answers served over DNS, all refused with no connection attempt
+unit (ubuntu-26.04-arm)	UNKNOWN STEP	2026-11-30T22:54:21.6331435Z --- PASS: TestDNSCorpus (0.08s)
+--
+unit (ubuntu-26.04-arm)	UNKNOWN STEP	2026-11-30T22:54:21.6338126Z === RUN   TestRealInterfaces
+unit (ubuntu-26.04-arm)	UNKNOWN STEP	2026-11-30T22:54:21.6338753Z     safedial_test.go:538: 8 interface prefixes, 2 pass the static checks and were refused as own; 2 neighbours, as own-prefix
+unit (ubuntu-26.04-arm)	UNKNOWN STEP	2026-11-30T22:54:21.6339281Z --- PASS: TestRealInterfaces (0.00s)
+--
+unit (ubuntu-26.04-arm)	UNKNOWN STEP	2026-11-30T22:54:21.6340537Z === RUN   TestRefusedPortReportsLastError
+unit (ubuntu-26.04-arm)	UNKNOWN STEP	2026-11-30T22:54:21.6340848Z --- PASS: TestRefusedPortReportsLastError (0.00s)
+--
+unit (windows-2025)	UNKNOWN STEP	2026-11-30T22:55:14.9001975Z go version go1.26.11 windows/amd64
+--
+unit (windows-2025)	UNKNOWN STEP	2026-11-30T22:55:40.1402980Z go test -race -count=1 -v ./...
+--
+unit (windows-2025)	UNKNOWN STEP	2026-11-30T22:56:04.7395554Z     safedial_test.go:218: 82 bad answers served over DNS, all refused with no connection attempt
+unit (windows-2025)	UNKNOWN STEP	2026-11-30T22:56:04.7396303Z --- PASS: TestDNSCorpus (0.10s)
+--
+unit (windows-2025)	UNKNOWN STEP	2026-11-30T22:56:04.7404477Z     safedial_test.go:538: 4 interface prefixes, 0 pass the static checks and were refused as own; 0 neighbours, as own-prefix
+unit (windows-2025)	UNKNOWN STEP	2026-11-30T22:56:04.7405255Z     safedial_test.go:544: no interface address passes the static checks, so there is no own address to refuse; SAFEDIAL_MIN_OWN sets how many there must be
+unit (windows-2025)	UNKNOWN STEP	2026-11-30T22:56:04.7405934Z --- SKIP: TestRealInterfaces (0.00s)
+--
+unit (windows-2025)	UNKNOWN STEP	2026-11-30T22:56:04.7407168Z === RUN   TestRefusedPortReportsLastError
+unit (windows-2025)	UNKNOWN STEP	2026-11-30T22:56:04.7407438Z --- PASS: TestRefusedPortReportsLastError (0.00s)
+--
+unit (macos-26)	UNKNOWN STEP	2026-11-30T22:54:08.9120690Z go version go1.26.11 darwin/arm64
+--
+unit (macos-26)	UNKNOWN STEP	2026-11-30T22:54:24.7948220Z go test -race -count=1 -v ./...
+--
+unit (macos-26)	UNKNOWN STEP	2026-11-30T22:54:47.6003950Z     safedial_test.go:218: 82 bad answers served over DNS, all refused with no connection attempt
+unit (macos-26)	UNKNOWN STEP	2026-11-30T22:54:47.6004470Z --- PASS: TestDNSCorpus (0.13s)
+--
+unit (macos-26)	UNKNOWN STEP	2026-11-30T22:54:47.6014410Z     safedial_test.go:538: 9 interface prefixes, 0 pass the static checks and were refused as own; 0 neighbours, as own-prefix
+unit (macos-26)	UNKNOWN STEP	2026-11-30T22:54:47.6015610Z     safedial_test.go:544: no interface address passes the static checks, so there is no own address to refuse; SAFEDIAL_MIN_OWN sets how many there must be
+unit (macos-26)	UNKNOWN STEP	2026-11-30T22:54:47.6016300Z --- SKIP: TestRealInterfaces (0.00s)
+--
+unit (macos-26)	UNKNOWN STEP	2026-11-30T22:54:47.6019290Z === RUN   TestRefusedPortReportsLastError
+unit (macos-26)	UNKNOWN STEP	2026-11-30T22:54:47.6019670Z --- PASS: TestRefusedPortReportsLastError (0.00s)
+--
+unit (ubuntu-26.04)	UNKNOWN STEP	2026-11-30T22:55:07.3801272Z go version go1.26.11 linux/amd64
+--
+unit (ubuntu-26.04)	UNKNOWN STEP	2026-11-30T22:55:10.2006859Z sudo ip addr add 81.2.69.10/24 dev safedial0
+unit (ubuntu-26.04)	UNKNOWN STEP	2026-11-30T22:55:10.2007486Z sudo ip addr add 2a01:4f8:c010:1234::5/64 dev safedial0
+unit (ubuntu-26.04)	UNKNOWN STEP	2026-11-30T22:55:10.2007863Z echo SAFEDIAL_MIN_OWN=2 >> "$GITHUB_ENV"
+--
+unit (ubuntu-26.04)	UNKNOWN STEP	2026-11-30T22:55:10.3372471Z go test -race -count=1 -v ./...
+--
+unit (ubuntu-26.04)	UNKNOWN STEP	2026-11-30T22:55:36.1273859Z     safedial_test.go:218: 82 bad answers served over DNS, all refused with no connection attempt
+unit (ubuntu-26.04)	UNKNOWN STEP	2026-11-30T22:55:36.1274939Z --- PASS: TestDNSCorpus (0.09s)
+--
+unit (ubuntu-26.04)	UNKNOWN STEP	2026-11-30T22:55:36.1293320Z === RUN   TestRealInterfaces
+unit (ubuntu-26.04)	UNKNOWN STEP	2026-11-30T22:55:36.1294040Z     safedial_test.go:538: 8 interface prefixes, 2 pass the static checks and were refused as own; 2 neighbours, as own-prefix
+unit (ubuntu-26.04)	UNKNOWN STEP	2026-11-30T22:55:36.1294622Z --- PASS: TestRealInterfaces (0.00s)
+--
+unit (ubuntu-26.04)	UNKNOWN STEP	2026-11-30T22:55:36.1296108Z === RUN   TestRefusedPortReportsLastError
+unit (ubuntu-26.04)	UNKNOWN STEP	2026-11-30T22:55:36.1296634Z --- PASS: TestRefusedPortReportsLastError (0.00s)

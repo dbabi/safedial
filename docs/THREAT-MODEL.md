@@ -44,4 +44,6 @@ The tests are in the repository root. Their results are in [Testing and Gates](w
 ## Known false positive
 
 Go's pure-Go resolver returns `/etc/hosts` IPv4 entries in IPv4-mapped form, so safedial refuses them.
-This never lets an address through; it only refuses one. Use `Dialer.Allow` for such an entry.
+This never lets an address through; it only refuses one.
+An IPv4 prefix in `Dialer.Allow` does not match the mapped form yet, so list both forms, such as `10.0.0.5/32` and `::ffff:10.0.0.5/128`.
+No test shows the mapped answer yet.

@@ -1,0 +1,81 @@
+$ gh run view 46537284539 -R dbabi/safedial --json workflowName,event,headBranch,headSha,createdAt,updatedAt,conclusion
+# workflow ci, event pull_request, branch issue-26-compare-drift, commit a66ac437a9ee1f7ea0bb3631d48014e7365b9363, 2026-11-30T23:30:55Z to 2026-11-30T23:32:39Z, success
+$ gh run view 46537284539 -R dbabi/safedial --log
+# job lint: runner image ubuntu-26.04 20261122.9.1, go1.26.11 linux/amd64
+# job unit (ubuntu-26.04, go 1.26.0): runner image ubuntu-26.04 20261122.9.1, go1.26.0 linux/amd64
+# job unit (ubuntu-26.04-arm): runner image ubuntu-26.04-arm 20261122.195.1, go1.26.11 linux/arm64
+# job unit (ubuntu-26.04): runner image ubuntu-26.04 20261122.9.1, go1.26.11 linux/amd64
+# job unit (windows-2025): runner image windows-2025-vs2026 20261123.321.1, go1.26.11 windows/amd64
+# job unit (ubuntu-26.04, go stable): runner image ubuntu-26.04 20261122.9.1, go1.27.4 linux/amd64
+# job unit (macos-26): runner image macos-26-arm64 20261123.0526.1, go1.26.11 darwin/arm64
+# job test: runner image ubuntu-26.04 20261122.9.1
+# Below: the lines behind what docs/wiki/Testing-and-Gates.md and docs/design/ cite this run for, with some context,
+# as gh prints them (job, step, time, text), without ANSI colour codes. "--" stands for the lines left out.
+
+lint	staticcheck compare/	2026-11-30T23:31:15.8748493Z ##[group]Run go tool -modfile=../tools/go.mod staticcheck ./...
+lint	staticcheck compare/	2026-11-30T23:31:15.8749026Z go tool -modfile=../tools/go.mod staticcheck ./...
+--
+lint	staticcheck compare/	2026-11-30T23:31:15.8785932Z ##[endgroup]
+lint	Run shellcheck hack/*.sh	2026-11-30T23:31:16.3116593Z ##[group]Run shellcheck hack/*.sh
+--
+lint	govulncheck compare/	2026-11-30T23:31:19.8719873Z ##[group]Run go tool -modfile=../tools/go.mod govulncheck ./...
+lint	govulncheck compare/	2026-11-30T23:31:19.8720407Z go tool -modfile=../tools/go.mod govulncheck ./...
+--
+lint	govulncheck compare/	2026-11-30T23:31:19.8756770Z ##[endgroup]
+lint	govulncheck compare/	2026-11-30T23:31:21.6423531Z No vulnerabilities found.
+lint	Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5	2026-11-30T23:31:21.7232115Z Post job cleanup.
+--
+unit (ubuntu-26.04, go 1.26.0)	Run go version	2026-11-30T23:31:09.2138410Z go version go1.26.0 linux/amd64
+--
+unit (ubuntu-26.04, go 1.26.0)	compare	2026-11-30T23:31:16.7133122Z ##[group]Run go vet ./...
+unit (ubuntu-26.04, go 1.26.0)	compare	2026-11-30T23:31:16.7133648Z go vet ./...
+unit (ubuntu-26.04, go 1.26.0)	compare	2026-11-30T23:31:16.7134259Z go run . | diff - <(tail -n +4 ../results/compare-ssrf.txt)
+--
+unit (ubuntu-26.04, go 1.26.0)	compare	2026-11-30T23:31:16.7184646Z ##[endgroup]
+unit (ubuntu-26.04, go 1.26.0)	Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5	2026-11-30T23:31:16.9061410Z Post job cleanup.
+--
+unit (ubuntu-26.04-arm)	Run go version	2026-11-30T23:31:20.7880297Z go version go1.26.11 linux/arm64
+--
+unit (ubuntu-26.04-arm)	compare	2026-11-30T23:31:29.3588455Z ##[group]Run go vet ./...
+unit (ubuntu-26.04-arm)	compare	2026-11-30T23:31:29.3588920Z go vet ./...
+unit (ubuntu-26.04-arm)	compare	2026-11-30T23:31:29.3589400Z go run . | diff - <(tail -n +4 ../results/compare-ssrf.txt)
+--
+unit (ubuntu-26.04-arm)	compare	2026-11-30T23:31:29.3614783Z ##[endgroup]
+unit (ubuntu-26.04-arm)	Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5	2026-11-30T23:31:29.5194677Z Post job cleanup.
+--
+unit (ubuntu-26.04)	Run go version	2026-11-30T23:31:02.9822747Z go version go1.26.11 linux/amd64
+--
+unit (ubuntu-26.04)	compare	2026-11-30T23:31:31.6705079Z ##[group]Run go vet ./...
+unit (ubuntu-26.04)	compare	2026-11-30T23:31:31.6705473Z go vet ./...
+unit (ubuntu-26.04)	compare	2026-11-30T23:31:31.6705879Z go run . | diff - <(tail -n +4 ../results/compare-ssrf.txt)
+--
+unit (ubuntu-26.04)	compare	2026-11-30T23:31:31.6742413Z ##[endgroup]
+unit (ubuntu-26.04)	compare	2026-11-30T23:31:31.6915228Z go: downloading code.dny.dev/ssrf v0.3.0
+unit (ubuntu-26.04)	Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5	2026-11-30T23:31:32.2063946Z Post job cleanup.
+--
+unit (windows-2025)	Run go version	2026-11-30T23:31:54.1178894Z go version go1.26.11 windows/amd64
+--
+unit (windows-2025)	compare	2026-11-30T23:32:25.5249236Z ##[group]Run go vet ./...
+unit (windows-2025)	compare	2026-11-30T23:32:25.5249553Z go vet ./...
+unit (windows-2025)	compare	2026-11-30T23:32:25.5250109Z go run . | diff - <(tail -n +4 ../results/compare-ssrf.txt)
+--
+unit (windows-2025)	compare	2026-11-30T23:32:25.5264358Z ##[endgroup]
+unit (windows-2025)	Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5	2026-11-30T23:32:26.3624261Z Post job cleanup.
+--
+unit (ubuntu-26.04, go stable)	Run go version	2026-11-30T23:31:11.4691920Z go version go1.27.4 linux/amd64
+--
+unit (ubuntu-26.04, go stable)	compare	2026-11-30T23:31:20.8945665Z ##[group]Run go vet ./...
+unit (ubuntu-26.04, go stable)	compare	2026-11-30T23:31:20.8945916Z go vet ./...
+unit (ubuntu-26.04, go stable)	compare	2026-11-30T23:31:20.8946193Z go run . | diff - <(tail -n +4 ../results/compare-ssrf.txt)
+--
+unit (ubuntu-26.04, go stable)	compare	2026-11-30T23:31:20.8977668Z ##[endgroup]
+unit (ubuntu-26.04, go stable)	Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5	2026-11-30T23:31:21.0528074Z Post job cleanup.
+--
+unit (macos-26)	Run go version	2026-11-30T23:31:39.2765160Z go version go1.26.11 darwin/arm64
+--
+unit (macos-26)	compare	2026-11-30T23:31:46.4278880Z ##[group]Run go vet ./...
+unit (macos-26)	compare	2026-11-30T23:31:46.4279500Z go vet ./...
+unit (macos-26)	compare	2026-11-30T23:31:46.4279760Z go run . | diff - <(tail -n +4 ../results/compare-ssrf.txt)
+--
+unit (macos-26)	compare	2026-11-30T23:31:46.4326970Z ##[endgroup]
+unit (macos-26)	Post Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5	2026-11-30T23:31:46.8705150Z Post job cleanup.

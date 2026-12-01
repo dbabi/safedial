@@ -1,0 +1,43 @@
+$ gh run view 46453774738 -R dbabi/safedial --json workflowName,event,headBranch,headSha,createdAt,updatedAt,conclusion
+# workflow ci, event workflow_dispatch, branch issue-26-drift-test, commit 178a78520a89c9494e2a1c2beb42909bb986d4d5, 2026-11-30T15:44:24Z to 2026-11-30T15:45:46Z, failure
+$ gh run view 46453774738 -R dbabi/safedial --log
+# job lint: runner image ubuntu-26.04 20261122.9.1, go1.26.11 linux/amd64
+# job unit (ubuntu-26.04-arm): runner image ubuntu-26.04-arm 20261122.195.1, go1.26.11 linux/arm64
+# job unit (ubuntu-26.04): runner image ubuntu-26.04 20261122.9.1, go1.26.11 linux/amd64
+# job test: runner image ubuntu-26.04 20261122.9.1
+# Below: the lines behind what docs/wiki/Testing-and-Gates.md and docs/design/ cite this run for, with some context,
+# as gh prints them (job, step, time, text), without ANSI colour codes. "--" stands for the lines left out.
+
+unit (ubuntu-26.04-arm)	compare	2026-11-30T15:44:45.0564048Z ##[group]Run go vet ./...
+unit (ubuntu-26.04-arm)	compare	2026-11-30T15:44:45.0564515Z go vet ./...
+unit (ubuntu-26.04-arm)	compare	2026-11-30T15:44:45.0564920Z go run . | diff - <(tail -n +4 ../results/compare-ssrf.txt)
+unit (ubuntu-26.04-arm)	compare	2026-11-30T15:44:45.0589737Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+unit (ubuntu-26.04-arm)	compare	2026-11-30T15:44:45.0590276Z env:
+unit (ubuntu-26.04-arm)	compare	2026-11-30T15:44:45.0590577Z   GOTOOLCHAIN: local
+unit (ubuntu-26.04-arm)	compare	2026-11-30T15:44:45.0590823Z ##[endgroup]
+unit (ubuntu-26.04-arm)	compare	2026-11-30T15:44:45.3633492Z 9c9
+unit (ubuntu-26.04-arm)	compare	2026-11-30T15:44:45.3634761Z < 192.31.196.1                             allow            refuse *      refuse *     
+unit (ubuntu-26.04-arm)	compare	2026-11-30T15:44:45.3635266Z ---
+unit (ubuntu-26.04-arm)	compare	2026-11-30T15:44:45.3635634Z > 192.31.196.1                             allow            allow         refuse *     
+unit (ubuntu-26.04-arm)	compare	2026-11-30T15:44:45.3652474Z ##[error]Process completed with exit code 1.
+--
+unit (ubuntu-26.04)	compare	2026-11-30T15:45:06.2600841Z ##[group]Run go vet ./...
+unit (ubuntu-26.04)	compare	2026-11-30T15:45:06.2601280Z go vet ./...
+unit (ubuntu-26.04)	compare	2026-11-30T15:45:06.2601629Z go run . | diff - <(tail -n +4 ../results/compare-ssrf.txt)
+unit (ubuntu-26.04)	compare	2026-11-30T15:45:06.2633347Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+unit (ubuntu-26.04)	compare	2026-11-30T15:45:06.2633715Z env:
+unit (ubuntu-26.04)	compare	2026-11-30T15:45:06.2634106Z   GOTOOLCHAIN: local
+unit (ubuntu-26.04)	compare	2026-11-30T15:45:06.2634355Z ##[endgroup]
+unit (ubuntu-26.04)	compare	2026-11-30T15:45:06.2759290Z go: downloading code.dny.dev/ssrf v0.3.0
+unit (ubuntu-26.04)	compare	2026-11-30T15:45:06.6342739Z 9c9
+unit (ubuntu-26.04)	compare	2026-11-30T15:45:06.6343233Z < 192.31.196.1                             allow            refuse *      refuse *     
+unit (ubuntu-26.04)	compare	2026-11-30T15:45:06.6343601Z ---
+unit (ubuntu-26.04)	compare	2026-11-30T15:45:06.6343915Z > 192.31.196.1                             allow            allow         refuse *     
+unit (ubuntu-26.04)	compare	2026-11-30T15:45:06.6356867Z ##[error]Process completed with exit code 1.
+--
+test	Run test "$RESULT" = success	2026-11-30T15:45:43.4799884Z ##[group]Run test "$RESULT" = success
+test	Run test "$RESULT" = success	2026-11-30T15:45:43.4800379Z test "$RESULT" = success
+--
+test	Run test "$RESULT" = success	2026-11-30T15:45:43.5059462Z   RESULT: failure
+test	Run test "$RESULT" = success	2026-11-30T15:45:43.5059774Z ##[endgroup]
+test	Run test "$RESULT" = success	2026-11-30T15:45:43.5200814Z ##[error]Process completed with exit code 1.

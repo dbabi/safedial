@@ -19,7 +19,9 @@ safedial differs in where it decides, and in what it refuses.
 
 `compare/` runs the [corpus](Corpus.md) through `code.dny.dev/ssrf`'s check, which needs no network.
 The result is in [Testing and Gates](Testing-and-Gates.md#prior-art-comparison).
-safeurl's check is unexported and runs only while dialing, so it is compared from its source.
+It measures only the NAT64, 6to4 and metadata rows for `code.dny.dev/ssrf`.
+The other rows, and the opening paragraph, are read from each library's source and not yet measured.
+safeurl's check is unexported and runs only while dialing, so its whole column is read from its source.
 
 ## Other tools
 

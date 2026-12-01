@@ -107,7 +107,7 @@
     {"addr": "2001:200::1", "reason": "allowed", "note": "first past 2001::/23"},
     {"addr": "2a00:1450:4001::1", "reason": "allowed"},
     {"addr": "3ffe::1", "reason": "allowed", "note": "former 6bone, returned to the unicast pool"},
-    {"addr": "64:ff9b::808:808", "reason": "allowed", "note": "NAT64 of a public IPv4: NAT64-only networks keep working"},
+    {"addr": "64:ff9b::808:808", "reason": "allowed", "note": "NAT64 of a public IPv4"},
     {"addr": "2002:808:808::1", "reason": "allowed", "note": "6to4 of a public IPv4"}
   ]
 }

@@ -1,0 +1,53 @@
+$ gh run view 46542884949 -R dbabi/safedial --json workflowName,event,headBranch,headSha,createdAt,updatedAt,conclusion
+# workflow results, event workflow_dispatch, branch main, commit 2c6c5938f8a14146c173687b329a71d75af6465c, 2026-12-01T00:09:53Z to 2026-12-01T00:15:04Z, success
+$ gh run view 46542884949 -R dbabi/safedial --log
+# job results (linux-amd64): runner image ubuntu-26.04 20261122.9.1, go1.26.11 linux/amd64
+# job results (linux-arm64): runner image ubuntu-26.04-arm 20261122.195.1, go1.26.11 linux/arm64
+$ gh api repos/dbabi/safedial/actions/runs/46542884949/artifacts --jq '.artifacts[] | [.name, .expires_at] | @tsv'
+results-linux-amd64	2027-03-01T00:09:54Z
+results-linux-arm64	2027-03-01T00:09:54Z
+$ d=$(mktemp -d) && gh run download 46542884949 -R dbabi/safedial -D "$d" && cd "$d" && head -n 2 results-linux-*/bench.txt && tail -n +1 results-linux-*/bench-summary.txt
+# Below: what that prints. The bench-summary.txt medians are the ones that docs/wiki/Testing-and-Gates.md and docs/design/ quote.
+
+==> results-linux-amd64/bench.txt <==
+$ sh -c go test -run '^$' -bench 'Check|InterfacePrefixes|Resolve' -benchmem -count 5 . && go test -run '^$' -bench 'Dial|HTTPGet' -benchtime 2000x -benchmem -count 5 .
+# 2026-12-01T00:13:58Z, Linux x86_64, go version go1.26.11 linux/amd64
+
+==> results-linux-arm64/bench.txt <==
+$ sh -c go test -run '^$' -bench 'Check|InterfacePrefixes|Resolve' -benchmem -count 5 . && go test -run '^$' -bench 'Dial|HTTPGet' -benchtime 2000x -benchmem -count 5 .
+# 2026-12-01T00:13:47Z, Linux aarch64, go version go1.26.11 linux/arm64
+==> results-linux-amd64/bench-summary.txt <==
+$ median bench.txt
+# 2026-12-01T00:15:01Z, Linux x86_64, go version go1.26.11 linux/amd64
+
+BenchmarkCheck/8.8.8.8                             135 ns/op      0 B/op    0 allocs/op
+BenchmarkCheck/192.168.1.1                         136 ns/op     80 B/op    1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111                135 ns/op      0 B/op    0 allocs/op
+BenchmarkCheck/64:ff9b::808:808                    265 ns/op      0 B/op    0 allocs/op
+BenchmarkCheck/fd00:ec2::254                        64 ns/op     80 B/op    1 allocs/op
+BenchmarkInterfacePrefixes                       18283 ns/op   5304 B/op   49 allocs/op
+BenchmarkResolve/net.Resolver                   127003 ns/op   9202 B/op  122 allocs/op
+BenchmarkResolve/safedial                       160413 ns/op  14598 B/op  173 allocs/op
+BenchmarkResolve/safedial-no-own                127366 ns/op   9299 B/op  124 allocs/op
+BenchmarkDial/net.Dialer                         75065 ns/op   1910 B/op   34 allocs/op
+BenchmarkDial/safedial                          110824 ns/op   8706 B/op  102 allocs/op
+BenchmarkHTTPGet/net/http                       276226 ns/op  24908 B/op  211 allocs/op
+BenchmarkHTTPGet/safedial                       316637 ns/op  31818 B/op  284 allocs/op
+
+==> results-linux-arm64/bench-summary.txt <==
+$ median bench.txt
+# 2026-12-01T00:14:54Z, Linux aarch64, go version go1.26.11 linux/arm64
+
+BenchmarkCheck/8.8.8.8                             147 ns/op      0 B/op    0 allocs/op
+BenchmarkCheck/192.168.1.1                         174 ns/op     80 B/op    1 allocs/op
+BenchmarkCheck/2606:4700:4700::1111                159 ns/op      0 B/op    0 allocs/op
+BenchmarkCheck/64:ff9b::808:808                    302 ns/op      0 B/op    0 allocs/op
+BenchmarkCheck/fd00:ec2::254                        96 ns/op     80 B/op    1 allocs/op
+BenchmarkInterfacePrefixes                       10993 ns/op   5304 B/op   49 allocs/op
+BenchmarkResolve/net.Resolver                   167409 ns/op   9203 B/op  122 allocs/op
+BenchmarkResolve/safedial                       211855 ns/op  14599 B/op  173 allocs/op
+BenchmarkResolve/safedial-no-own                170726 ns/op   9299 B/op  124 allocs/op
+BenchmarkDial/net.Dialer                         92763 ns/op   1915 B/op   34 allocs/op
+BenchmarkDial/safedial                          109459 ns/op   8697 B/op  102 allocs/op
+BenchmarkHTTPGet/net/http                       473491 ns/op  24905 B/op  211 allocs/op
+BenchmarkHTTPGet/safedial                       534260 ns/op  31822 B/op  284 allocs/op

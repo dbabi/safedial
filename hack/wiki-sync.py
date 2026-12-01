@@ -8,7 +8,7 @@ From agentbox hack/wiki-sync.py (Apache-2.0, same author); ORDER is safedial's.
 """
 import os, re, sys
 
-ORDER = ["Home", "Getting-Started", "Checks", "Architecture", "Prior-Art", "Corpus", "Testing-and-Gates", "Roadmap",
+ORDER = ["Home", "Getting-Started", "Checks", "Prior-Art", "Corpus", "Testing-and-Gates", "Roadmap",
          "Contributing", "FAQ"]
 LINK = re.compile(r'(!?)\[([^\]]*)\]\(([^)\s]+)\)')
 
