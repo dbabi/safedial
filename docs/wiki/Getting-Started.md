@@ -1,6 +1,12 @@
 # Getting started
 
-You need Go 1.26.0 or later.
+You need Go 1.21 or later.
+v0.2.1, the latest release, asks for Go 1.26.11.
+With the default `GOTOOLCHAIN=auto`, the `go` command downloads it for you, as [Go's toolchain docs](https://go.dev/doc/toolchain) describe.
+No test here tries that yet.
+If `go env GOTOOLCHAIN` prints `local`, install Go 1.26.11 or later, or put `GOTOOLCHAIN=auto` before each `go` command.
+In an existing module, `go get` also raises the module's `go` line to 1.26.11.
+From v0.3.0, Go 1.26.0 is enough.
 
 ```sh
 go get github.com/dbabi/safedial@latest
@@ -8,7 +14,8 @@ go get github.com/dbabi/safedial@latest
 
 ## The command
 
-`safedial check` resolves each target once and prints every answer's verdict. It never connects.
+`safedial check` resolves each target once and prints every answer's verdict.
+It has no connect step. No test counts its connections yet.
 
 ```sh
 go install github.com/dbabi/safedial/cmd/safedial@latest

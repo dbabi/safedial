@@ -1,0 +1,45 @@
+$ gh run view 46534261922 -R dbabi/safedial --json workflowName,event,headBranch,headSha,createdAt,updatedAt,conclusion
+# workflow ci, event pull_request, branch issue-24-wiki-sync-test, commit 14ec3bd7fd1d8d99de2d561c4d9077bae4fa31f4, 2026-11-30T23:11:04Z to 2026-11-30T23:12:37Z, success
+$ gh run view 46534261922 -R dbabi/safedial --log
+# job lint: runner image ubuntu-26.04 20261122.9.1, go1.26.11 linux/amd64
+# job unit (ubuntu-26.04, go stable): runner image ubuntu-26.04 20261122.9.1, go1.27.4 linux/amd64
+# job unit (ubuntu-26.04, go 1.26.0): runner image ubuntu-26.04 20261122.9.1, go1.26.0 linux/amd64
+# job unit (ubuntu-26.04): runner image ubuntu-26.04 20261122.9.1, go1.26.11 linux/amd64
+# job unit (windows-2025): runner image windows-2025-vs2026 20261123.321.1, go1.26.11 windows/amd64
+# job unit (macos-26): runner image macos-26-arm64 20261123.0526.1, go1.26.11 darwin/arm64
+# job unit (ubuntu-26.04-arm): runner image ubuntu-26.04-arm 20261122.195.1, go1.26.11 linux/arm64
+# job test: runner image ubuntu-26.04 20261122.9.1
+# Below: the lines behind what docs/wiki/Testing-and-Gates.md and docs/design/ cite this run for, with some context,
+# as gh prints them (job, step, time, text), without ANSI colour codes. "--" stands for the lines left out.
+
+unit (ubuntu-26.04)	Run go version	2026-11-30T23:11:56.5928190Z go version go1.26.11 linux/amd64
+--
+unit (ubuntu-26.04)	go test -race	2026-11-30T23:12:25.6355381Z === RUN   TestWikiSync
+unit (ubuntu-26.04)	go test -race	2026-11-30T23:12:25.6356252Z     wiki_sync_test.go:76: 9 pages, _Sidebar.md and _Footer.md, with 37 inline links
+unit (ubuntu-26.04)	go test -race	2026-11-30T23:12:25.6357048Z --- PASS: TestWikiSync (0.02s)
+--
+unit (ubuntu-26.04)	go test -race	2026-11-30T23:12:25.6357918Z ok  	github.com/dbabi/safedial/hack	2.795s
+--
+unit (windows-2025)	Run go version	2026-11-30T23:11:29.3682353Z go version go1.26.11 windows/amd64
+--
+unit (windows-2025)	go test -race	2026-11-30T23:11:54.7321573Z === RUN   TestWikiSync
+unit (windows-2025)	go test -race	2026-11-30T23:11:54.7322715Z     wiki_sync_test.go:76: 9 pages, _Sidebar.md and _Footer.md, with 37 inline links
+unit (windows-2025)	go test -race	2026-11-30T23:11:54.7323004Z --- PASS: TestWikiSync (0.18s)
+--
+unit (windows-2025)	go test -race	2026-11-30T23:11:54.7323665Z ok  	github.com/dbabi/safedial/hack	10.995s
+--
+unit (macos-26)	Run go version	2026-11-30T23:11:20.2474910Z go version go1.26.11 darwin/arm64
+--
+unit (macos-26)	go test -race	2026-11-30T23:11:27.2907730Z === RUN   TestWikiSync
+unit (macos-26)	go test -race	2026-11-30T23:11:27.2908700Z     wiki_sync_test.go:76: 9 pages, _Sidebar.md and _Footer.md, with 37 inline links
+unit (macos-26)	go test -race	2026-11-30T23:11:27.2909290Z --- PASS: TestWikiSync (0.07s)
+--
+unit (macos-26)	go test -race	2026-11-30T23:11:27.2912010Z ok  	github.com/dbabi/safedial/hack	4.892s
+--
+unit (ubuntu-26.04-arm)	Run go version	2026-11-30T23:11:15.1526923Z go version go1.26.11 linux/arm64
+--
+unit (ubuntu-26.04-arm)	go test -race	2026-11-30T23:11:23.8764327Z === RUN   TestWikiSync
+unit (ubuntu-26.04-arm)	go test -race	2026-11-30T23:11:23.8764791Z     wiki_sync_test.go:76: 9 pages, _Sidebar.md and _Footer.md, with 37 inline links
+unit (ubuntu-26.04-arm)	go test -race	2026-11-30T23:11:23.8765176Z --- PASS: TestWikiSync (0.02s)
+--
+unit (ubuntu-26.04-arm)	go test -race	2026-11-30T23:11:23.8765590Z ok  	github.com/dbabi/safedial/hack	2.802s

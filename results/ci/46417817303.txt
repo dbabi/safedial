@@ -1,0 +1,70 @@
+$ gh run view 46417817303 -R dbabi/safedial --json workflowName,event,headBranch,headSha,createdAt,updatedAt,conclusion
+# workflow ci, event pull_request, branch issue-30-go-minimum, commit 5dafe8166ca8d7c5afe223cb98dea51aaac135c4, 2026-11-30T12:21:17Z to 2026-11-30T12:33:38Z, success
+$ gh run view 46417817303 -R dbabi/safedial --log
+# job lint: runner image ubuntu-26.04 20261122.9.1, go1.26.11 linux/amd64
+# job unit (ubuntu-26.04-arm): runner image ubuntu-26.04-arm 20261122.195.1, go1.26.11 linux/arm64
+# job unit (ubuntu-26.04, go 1.26.0): runner image ubuntu-26.04 20261122.9.1, go1.26.0 linux/amd64
+# job unit (ubuntu-26.04, go stable): runner image ubuntu-26.04 20261122.9.1, go1.27.4 linux/amd64
+# job unit (ubuntu-26.04): runner image ubuntu-26.04 20261122.9.1, go1.26.11 linux/amd64
+# job test: runner image ubuntu-26.04 20261122.9.1
+# Below: the lines behind what docs/wiki/Testing-and-Gates.md and docs/design/ cite this run for, with some context,
+# as gh prints them (job, step, time, text), without ANSI colour codes. "--" stands for the lines left out.
+
+lint	Run go tool -modfile=tools/go.mod staticcheck ./...	2026-11-30T12:32:18.2423027Z ##[group]Run go tool -modfile=tools/go.mod staticcheck ./...
+lint	Run go tool -modfile=tools/go.mod staticcheck ./...	2026-11-30T12:32:18.2423552Z go tool -modfile=tools/go.mod staticcheck ./...
+--
+lint	Run go tool -modfile=tools/go.mod staticcheck ./...	2026-11-30T12:32:18.2542036Z go: downloading honnef.co/go/tools v0.8.2
+--
+lint	Run shellcheck hack/*.sh	2026-11-30T12:32:29.5903376Z ##[group]Run shellcheck hack/*.sh
+--
+lint	Run go tool -modfile=tools/go.mod govulncheck ./...	2026-11-30T12:32:30.5884699Z ##[group]Run go tool -modfile=tools/go.mod govulncheck ./...
+lint	Run go tool -modfile=tools/go.mod govulncheck ./...	2026-11-30T12:32:30.5885113Z go tool -modfile=tools/go.mod govulncheck ./...
+--
+lint	Run go tool -modfile=tools/go.mod govulncheck ./...	2026-11-30T12:32:30.5984882Z go: downloading golang.org/x/vuln v1.10.0
+--
+lint	Run go tool -modfile=tools/go.mod govulncheck ./...	2026-11-30T12:32:33.6981028Z No vulnerabilities found.
+--
+unit (ubuntu-26.04, go 1.26.0)	Run go version	2026-11-30T12:32:02.7732675Z go version go1.26.0 linux/amd64
+unit (ubuntu-26.04, go 1.26.0)	Run test "$(go env GOVERSION)" = "go$(go list -m -f '{{.GoVersion}}')"	2026-11-30T12:32:02.7784566Z ##[group]Run test "$(go env GOVERSION)" = "go$(go list -m -f '{{.GoVersion}}')"
+unit (ubuntu-26.04, go 1.26.0)	Run test "$(go env GOVERSION)" = "go$(go list -m -f '{{.GoVersion}}')"	2026-11-30T12:32:02.7785116Z test "$(go env GOVERSION)" = "go$(go list -m -f '{{.GoVersion}}')"
+--
+unit (ubuntu-26.04, go 1.26.0)	Run go vet ./...	2026-11-30T12:32:02.7957229Z ##[group]Run go vet ./...
+--
+unit (ubuntu-26.04, go 1.26.0)	go test -race	2026-11-30T12:32:39.2674594Z ok  	github.com/dbabi/safedial	2.227s
+--
+unit (ubuntu-26.04, go 1.26.0)	go test -race	2026-11-30T12:32:39.2676941Z ok  	github.com/dbabi/safedial/cmd/safedial	1.028s
+--
+unit (ubuntu-26.04, go 1.26.0)	go test -race	2026-11-30T12:32:39.6068951Z ok  	github.com/dbabi/safedial/hack	2.574s
+--
+unit (ubuntu-26.04, go 1.26.0)	go test -race	2026-11-30T12:32:39.6072139Z ok  	github.com/dbabi/safedial/internal/dnstest	1.019s
+--
+unit (ubuntu-26.04, go 1.26.0)	system resolver (glibc)	2026-11-30T12:32:39.6584194Z hosts:          files dns
+--
+unit (ubuntu-26.04, go 1.26.0)	system resolver (glibc)	2026-11-30T12:32:40.2802830Z --- PASS: TestIPv4Spellings (0.01s)
+unit (ubuntu-26.04, go 1.26.0)	system resolver (glibc)	2026-11-30T12:32:40.2803140Z PASS
+unit (ubuntu-26.04, go 1.26.0)	system resolver (glibc)	2026-11-30T12:32:41.2830406Z     safedial_test.go:271: 127.1 (system resolver): safedial: refused 127.1: 127.0.0.1 is loopback
+unit (ubuntu-26.04, go 1.26.0)	compare	2026-11-30T12:32:41.2866625Z ##[group]Run go vet ./... && go run .
+unit (ubuntu-26.04, go 1.26.0)	compare	2026-11-30T12:32:41.2866948Z go vet ./... && go run .
+--
+unit (ubuntu-26.04, go 1.26.0)	compare	2026-11-30T12:32:41.7174523Z 102 corpus addresses; rows above are disagreements (*). ssrf default: 4, ssrf +NAT64: 9
+--
+unit (ubuntu-26.04, go stable)	Run go version	2026-11-30T12:32:37.4579795Z go version go1.27.4 linux/amd64
+unit (ubuntu-26.04, go stable)	Run go vet ./...	2026-11-30T12:32:37.4634795Z ##[group]Run go vet ./...
+--
+unit (ubuntu-26.04, go stable)	go test -race	2026-11-30T12:33:15.9603882Z ok  	github.com/dbabi/safedial	2.221s
+--
+unit (ubuntu-26.04, go stable)	go test -race	2026-11-30T12:33:15.9605951Z ok  	github.com/dbabi/safedial/cmd/safedial	1.026s
+--
+unit (ubuntu-26.04, go stable)	go test -race	2026-11-30T12:33:16.2571626Z ok  	github.com/dbabi/safedial/hack	2.521s
+--
+unit (ubuntu-26.04, go stable)	go test -race	2026-11-30T12:33:16.2574722Z ok  	github.com/dbabi/safedial/internal/dnstest	1.020s
+--
+unit (ubuntu-26.04, go stable)	system resolver (glibc)	2026-11-30T12:33:16.3261124Z hosts:          files dns
+--
+unit (ubuntu-26.04, go stable)	system resolver (glibc)	2026-11-30T12:33:16.9273879Z --- PASS: TestIPv4Spellings (0.01s)
+unit (ubuntu-26.04, go stable)	system resolver (glibc)	2026-11-30T12:33:16.9274238Z PASS
+unit (ubuntu-26.04, go stable)	system resolver (glibc)	2026-11-30T12:33:17.9311028Z     safedial_test.go:271: 127.1 (system resolver): safedial: refused 127.1: 127.0.0.1 is loopback
+unit (ubuntu-26.04, go stable)	compare	2026-11-30T12:33:17.9371687Z ##[group]Run go vet ./... && go run .
+unit (ubuntu-26.04, go stable)	compare	2026-11-30T12:33:17.9371965Z go vet ./... && go run .
+--
+unit (ubuntu-26.04, go stable)	compare	2026-11-30T12:33:18.4517413Z 102 corpus addresses; rows above are disagreements (*). ssrf default: 4, ssrf +NAT64: 9

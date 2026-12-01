@@ -46,10 +46,11 @@ Each entry: what was decided, and why. Newest last.
    former.
 
 9. **The own-address check reads the interface addresses on every dial.** SLAAC and privacy addresses change, and a
-   cache would be a window. It costs 17-27 µs and 230 allocations on this Mac (`results/bench-summary.txt`), small next
-   to any network round trip; `Dialer.OwnAddrs` lets a caller supply its own (cached) source. An IPv6 network counts
-   as at least its /64 (a DHCPv6 /128 still covers its LAN; SLAAC neighbours share the /64). Own IPv4 networks are
-   refused too, as in agentbox; for a private LAN that changes nothing, for a public one it refuses the neighbours.
+   cache would be a window. It costs 25 µs and 230 allocations on this Mac (`results/bench-summary.txt`), and 18 µs on
+   linux/amd64 and 11 µs on linux/arm64, each with 49 allocations (CI run 46542884949), small next to any network
+   round trip; `Dialer.OwnAddrs` lets a caller supply its own (cached) source. An IPv6 network counts as at least its
+   /64 (a DHCPv6 /128 still covers its LAN; SLAAC neighbours share the /64). Own IPv4 networks are refused too, as in
+   agentbox; for a private LAN that changes nothing, for a public one it refuses the neighbours.
 
 10. **`Allow` skips every check, own-address included.** It is the one escape hatch (internal services, loopback test
     upstreams) and should be obviously total rather than subtly partial. An `OwnAddrs` error still fails the dial (24).
@@ -290,3 +291,24 @@ Each entry: what was decided, and why. Newest last.
     `TestRefusedPortReportsLastError` needs a port where nothing listens. It takes one from the top of the range with
     `ListenTop`, closes it and dials it. Servers fill the range from the bottom, so they reach that port only when the
     range is nearly full. Another run's probe could hold it during the dial, but a probe is open for only microseconds.
+
+36. **`docs/design/` holds the design record and the v1 plan, beside DECISIONS.md and STATUS.md** (#56). safedial had
+    no design record in agentbox's shape, and its milestones ended before a release other people could install and
+    use. `docs/design/ARCHITECTURE.md` gives each subsystem's decisions, evidence and limits, the security model and
+    the failure modes. `docs/design/PLAN.md` gives the defaults, the milestones with their gates and effort, what only
+    the owner can do and the kill test. DECISIONS.md still says why each built behaviour is the way it is, and
+    STATUS.md stays the short current state. docs/STYLE.md keeps work estimates off the reader pages, so they live only
+    in `docs/design/`, and `hack/docs-lint.sh` applies only its privacy rules there, as it does to DECISIONS.md and
+    STATUS.md. ARCHITECTURE's out-of-scope section lists what v1 leaves out and why. This entry records the items there
+    that cite no other decision: HTTP/3 and QUIC, a `Deny` field, `CachedInterfacePrefixes`, prebuilt binaries and the
+    release workflow they need, more libraries in `compare/`, measurements that leave the machine, running the tests
+    on Android, iOS or the BSDs, a mutation-testing score, checking pooled connections again when interface addresses
+    change, and ports to other languages. `CachedInterfacePrefixes` (#35) is out of scope for v1. `Dialer.OwnAddrs`
+    already takes a cached source, and adding the helper later is a compatible change. At the median, a new loopback
+    connection takes 36 µs longer than with `net.Dialer` on linux/amd64 and 17 µs longer on linux/arm64
+    (CI run 46542884949). That is under the 100 µs of the kill test's speed clause, which reopens #35. From v0.3.0 on,
+    tags are annotated and signed with the owner's SSH key on the owner's machine, never in CI, so no workflow holds
+    the key or pushes a tag. The signature shows who tagged; the Go checksum database still checks what `go get`
+    downloads. Each tag is verified against `.github/allowed_signers` and the key on the owner's GitHub account.
+    Milestone 6 adds the key to both, and a ruleset that protects `v*` tags. v0.3.0, the v1 candidate, tries the
+    signing before v1.0.0, and v0.1.0 to v0.2.1 stay unsigned.

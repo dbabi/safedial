@@ -1,7 +1,7 @@
 # Docs standard
 
 This standard covers every page a reader sees: `README.md`, `SECURITY.md`, `AGENTS.md`, `docs/THREAT-MODEL.md`, `docs/wiki/*.md` and `mascot/README.md`.
-`DECISIONS.md` and `STATUS.md` are the design record. They may hold internal detail, but the privacy rule (rule 6) applies there too.
+`DECISIONS.md`, `STATUS.md` and `docs/design/*.md` are the design record. They may hold internal detail, but the privacy rule (rule 6) applies there too.
 It is adapted from agentbox's docs standard.
 
 ## Who the reader is
@@ -23,7 +23,7 @@ They do not know our decisions, our test names or our history, and they should n
    Range lists, option details and comparisons go to the wiki.
 4. **Evidence lives in one place.**
    Test results, benchmark numbers, fuzz counts, pass counts and commit hashes go in `docs/wiki/Testing-and-Gates.md`.
-   Other pages link there instead. Raw logs live in `results/`.
+   Other pages repeat none of them. They link there, or to the raw log in `results/` that backs a claim.
 5. **Plain words.**
    One idea per sentence, active voice, about 20 words or fewer. No hype, superlatives or emoji.
    State each limit once, plainly. Do not hedge every line.
@@ -36,7 +36,7 @@ They do not know our decisions, our test names or our history, and they should n
 
 ## README shape
 
-Keep this order: banner and badges, a one-line pitch, the v0 warning, What is safedial, Status (Works today, Not yet), Why, Quickstart, Features, Architecture (one small diagram), Security model (short table and a link), Roadmap, Contributing, License, Acknowledgements.
+Keep this order: banner and badges, a one-line pitch, the v0 warning, What is safedial, Status (Works today, Not yet), Why, Quickstart, Features (Built, then Designed, not built), Architecture (one small diagram), Security model (short table and a link), Roadmap, Contributing, License, Acknowledgements.
 
 The README must stand alone. The wiki is optional reading, not a prerequisite.
 

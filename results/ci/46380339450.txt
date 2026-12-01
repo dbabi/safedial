@@ -1,0 +1,41 @@
+$ gh run view 46380339450 -R dbabi/safedial --json workflowName,event,headBranch,headSha,createdAt,updatedAt,conclusion
+# workflow ci, event pull_request, branch issue-29-spellings-offline, commit 4de3ce52e97a90e08f7e438ec7f311bdfb57ad36, 2026-11-30T08:16:55Z to 2026-11-30T08:17:35Z, success
+$ gh run view 46380339450 -R dbabi/safedial --log
+# job unit (ubuntu-26.04): runner image ubuntu-26.04 20261122.9.1, go1.26.11 linux/amd64
+# job unit (ubuntu-26.04-arm): runner image ubuntu-26.04-arm 20261122.195.1, go1.26.11 linux/arm64
+# job lint: runner image ubuntu-26.04 20261122.9.1, go1.26.11 linux/amd64
+# job test: runner image ubuntu-26.04 20261122.9.1
+# Below: the lines behind what docs/wiki/Testing-and-Gates.md and docs/design/ cite this run for, with some context,
+# as gh prints them (job, step, time, text), without ANSI colour codes. "--" stands for the lines left out.
+
+unit (ubuntu-26.04)	Run actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5	2026-11-30T08:17:06.4230897Z go version go1.26.11 linux/amd64
+--
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:26.8330607Z ##[group]Run grep -E '^hosts:[[:space:]]+files[[:space:]]+dns[[:space:]]*$' /etc/nsswitch.conf
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:26.8331125Z grep -E '^hosts:[[:space:]]+files[[:space:]]+dns[[:space:]]*$' /etc/nsswitch.conf
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:26.8331539Z test ! -e /run/nscd/socket
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:26.8331811Z go test -race -c -o "$RUNNER_TEMP/safedial.test" .
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:26.8332170Z sudo unshare --net env SAFEDIAL_SYSTEM_RESOLVER=1 GODEBUG=netdns=cgo sh -c \
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:26.8332641Z   'ip link set lo up && exec "$0" -test.run "^TestIPv4Spellings$" -test.v' "$RUNNER_TEMP/safedial.test" |
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:26.8333144Z   tee /dev/stderr | grep -F '127.1 (system resolver): safedial: refused 127.1: 127.0.0.1 is loopback'
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:26.8366580Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:26.8366856Z env:
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:26.8367027Z   GOTOOLCHAIN: local
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:26.8367204Z ##[endgroup]
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:26.8420790Z hosts:          files dns
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:27.3522896Z === RUN   TestIPv4Spellings
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:27.3542542Z     safedial_test.go:271: 127.1 (system resolver): safedial: refused 127.1: 127.0.0.1 is loopback
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:27.3550639Z     safedial_test.go:271: 0x7f.1 (system resolver): safedial: refused 0x7f.1: 127.0.0.1 is loopback
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:27.3556067Z     safedial_test.go:271: 0x7f000001 (system resolver): safedial: refused 0x7f000001: 127.0.0.1 is loopback
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:27.3556805Z     safedial_test.go:271: 2130706433 (system resolver): safedial: refused 2130706433: 127.0.0.1 is loopback
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:27.3558028Z     safedial_test.go:271: 017700000001 (system resolver): safedial: refused 017700000001: 127.0.0.1 is loopback
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:27.3558955Z     safedial_test.go:271: 0177.0.0.1 (system resolver): safedial: refused 0177.0.0.1: 127.0.0.1 is loopback
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:27.3561562Z     safedial_test.go:271: 127.0.0.1. (system resolver): lookup 127.0.0.1.: Temporary failure in name resolution
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:27.3565551Z     safedial_test.go:271: localhost (system resolver): safedial: refused localhost: ::1 is loopback
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:27.3569094Z     safedial_test.go:271: localhost. (system resolver): lookup localhost.: Temporary failure in name resolution
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:27.3571756Z     safedial_test.go:271: LOCALHOST (system resolver): safedial: refused LOCALHOST: ::1 is loopback
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:27.3572477Z     safedial_test.go:271: [::1] (system resolver): safedial: refused ::1 is loopback
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:27.3573408Z     safedial_test.go:271: 0:0:0:0:0:0:0:1 (system resolver): safedial: refused ::1 is loopback
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:27.3574610Z     safedial_test.go:271: ::ffff:7f00:1 (system resolver): safedial: refused ::ffff:127.0.0.1 is ipv4-mapped of 127.0.0.1 (loopback)
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:27.3575159Z --- PASS: TestIPv4Spellings (0.01s)
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:27.3575459Z PASS
+unit (ubuntu-26.04)	system resolver (glibc)	2026-11-30T08:17:28.3604126Z     safedial_test.go:271: 127.1 (system resolver): safedial: refused 127.1: 127.0.0.1 is loopback

@@ -13,12 +13,16 @@ safedial decides once and returns exactly what it decided.
 
 ## Does it break IPv6-only networks?
 
-No. NAT64 addresses of public IPv4 addresses pass. Add the network's own NAT64 prefix with `DiscoverNAT64`.
+safedial allows NAT64 addresses of public IPv4 addresses, such as `64:ff9b::808:808` for `8.8.8.8`, and checks the IPv4 address inside.
+A network's own NAT64 prefix works the same way once it is in `Dialer.NAT64Prefixes`.
+`DiscoverNAT64` finds it.
+It is not yet measured on a real IPv6-only network with DNS64.
 
 ## Why is my `/etc/hosts` entry refused?
 
 Go's pure-Go resolver returns `/etc/hosts` IPv4 entries in IPv4-mapped form, and safedial refuses mapped addresses.
-Add the entry to `Dialer.Allow`.
+An IPv4 prefix in `Dialer.Allow` does not match that form yet, so list both forms, such as `10.0.0.5/32` and `::ffff:10.0.0.5/128`.
+No test shows the mapped answer yet.
 
 ## Why is my proxy ignored?
 

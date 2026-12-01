@@ -1,0 +1,65 @@
+$ gh run view 46362906721 -R dbabi/safedial --json workflowName,event,headBranch,headSha,createdAt,updatedAt,conclusion
+# workflow fuzz, event workflow_dispatch, branch main, commit b0d88ee6c935c6d556b9d07e90d3d6e0e09530cd, 2026-11-30T05:56:24Z to 2026-11-30T06:07:07Z, success
+$ gh run view 46362906721 -R dbabi/safedial --log
+# job FuzzCheck: runner image ubuntu-26.04 20261122.9.1, go1.26.11 linux/amd64
+# job FuzzResolve: runner image ubuntu-26.04 20261122.9.1, go1.26.11 linux/amd64
+# job FuzzParseQuery: runner image ubuntu-26.04 20261122.9.1, go1.26.11 linux/amd64
+# Below: the lines behind what docs/wiki/Testing-and-Gates.md and docs/design/ cite this run for, with some context,
+# as gh prints them (job, step, time, text), without ANSI colour codes. "--" stands for the lines left out.
+
+FuzzCheck	UNKNOWN STEP	2026-11-30T05:56:42.7291768Z Cache restored from key: fuzz-FuzzCheck-46337788607
+--
+FuzzCheck	UNKNOWN STEP	2026-11-30T05:56:42.7376050Z go test -run='^$' -fuzz="^${TARGET}\$" -fuzztime="$FUZZTIME" "$PKG"
+--
+FuzzCheck	UNKNOWN STEP	2026-11-30T05:56:42.7396320Z   PKG: .
+FuzzCheck	UNKNOWN STEP	2026-11-30T05:56:42.7396565Z   TARGET: FuzzCheck
+FuzzCheck	UNKNOWN STEP	2026-11-30T05:56:42.7396794Z   FUZZTIME: 10m
+--
+FuzzCheck	UNKNOWN STEP	2026-11-30T05:56:42.7466598Z corpus at start: 18 entries
+FuzzCheck	UNKNOWN STEP	2026-11-30T05:57:03.1709032Z fuzz: elapsed: 0s, gathering baseline coverage: 0/29 completed
+FuzzCheck	UNKNOWN STEP	2026-11-30T05:57:03.2526713Z fuzz: elapsed: 0s, gathering baseline coverage: 29/29 completed, now fuzzing with 4 workers
+--
+FuzzCheck	UNKNOWN STEP	2026-11-30T06:07:03.1903657Z fuzz: elapsed: 10m0s, execs: 19280214 (0/sec), new interesting: 0 (total: 29)
+FuzzCheck	UNKNOWN STEP	2026-11-30T06:07:03.1905174Z PASS
+FuzzCheck	UNKNOWN STEP	2026-11-30T06:07:03.1914269Z ok  	github.com/dbabi/safedial	600.024s
+FuzzCheck	UNKNOWN STEP	2026-11-30T06:07:03.4325831Z corpus at end: 18 entries
+--
+FuzzCheck	UNKNOWN STEP	2026-11-30T06:07:04.0285791Z Cache saved with key: fuzz-FuzzCheck-46362906721
+--
+FuzzResolve	UNKNOWN STEP	2026-11-30T05:56:43.3591784Z Cache restored from key: fuzz-FuzzResolve-46337788607
+--
+FuzzResolve	UNKNOWN STEP	2026-11-30T05:56:43.3692562Z go test -run='^$' -fuzz="^${TARGET}\$" -fuzztime="$FUZZTIME" "$PKG"
+--
+FuzzResolve	UNKNOWN STEP	2026-11-30T05:56:43.3723788Z   PKG: .
+FuzzResolve	UNKNOWN STEP	2026-11-30T05:56:43.3723953Z   TARGET: FuzzResolve
+FuzzResolve	UNKNOWN STEP	2026-11-30T05:56:43.3724142Z   FUZZTIME: 10m
+--
+FuzzResolve	UNKNOWN STEP	2026-11-30T05:56:43.3812229Z corpus at start: 122 entries
+FuzzResolve	UNKNOWN STEP	2026-11-30T05:57:04.0600560Z fuzz: elapsed: 0s, gathering baseline coverage: 0/125 completed
+FuzzResolve	UNKNOWN STEP	2026-11-30T05:57:04.3355381Z fuzz: elapsed: 0s, gathering baseline coverage: 125/125 completed, now fuzzing with 4 workers
+--
+FuzzResolve	UNKNOWN STEP	2026-11-30T06:07:04.1461521Z fuzz: elapsed: 10m0s, execs: 14684616 (0/sec), new interesting: 7 (total: 132)
+FuzzResolve	UNKNOWN STEP	2026-11-30T06:07:04.1462362Z PASS
+FuzzResolve	UNKNOWN STEP	2026-11-30T06:07:04.1595595Z ok  	github.com/dbabi/safedial	600.107s
+FuzzResolve	UNKNOWN STEP	2026-11-30T06:07:04.3140968Z corpus at end: 129 entries
+--
+FuzzResolve	UNKNOWN STEP	2026-11-30T06:07:04.6516317Z Cache saved with key: fuzz-FuzzResolve-46362906721
+--
+FuzzParseQuery	UNKNOWN STEP	2026-11-30T05:56:41.7133761Z Cache restored from key: fuzz-FuzzParseQuery-46337788607
+--
+FuzzParseQuery	UNKNOWN STEP	2026-11-30T05:56:41.7214067Z go test -run='^$' -fuzz="^${TARGET}\$" -fuzztime="$FUZZTIME" "$PKG"
+--
+FuzzParseQuery	UNKNOWN STEP	2026-11-30T05:56:41.7246634Z   PKG: ./internal/dnstest
+FuzzParseQuery	UNKNOWN STEP	2026-11-30T05:56:41.7246914Z   TARGET: FuzzParseQuery
+FuzzParseQuery	UNKNOWN STEP	2026-11-30T05:56:41.7247171Z   FUZZTIME: 10m
+--
+FuzzParseQuery	UNKNOWN STEP	2026-11-30T05:56:41.7324017Z corpus at start: 103 entries
+FuzzParseQuery	UNKNOWN STEP	2026-11-30T05:56:51.2551164Z fuzz: elapsed: 0s, gathering baseline coverage: 0/104 completed
+FuzzParseQuery	UNKNOWN STEP	2026-11-30T05:56:51.2728677Z fuzz: elapsed: 0s, gathering baseline coverage: 104/104 completed, now fuzzing with 4 workers
+--
+FuzzParseQuery	UNKNOWN STEP	2026-11-30T06:06:51.3467495Z fuzz: elapsed: 10m0s, execs: 65376493 (0/sec), new interesting: 7 (total: 111)
+FuzzParseQuery	UNKNOWN STEP	2026-11-30T06:06:51.3468502Z PASS
+FuzzParseQuery	UNKNOWN STEP	2026-11-30T06:06:51.3553174Z ok  	github.com/dbabi/safedial/internal/dnstest	600.104s
+FuzzParseQuery	UNKNOWN STEP	2026-11-30T06:06:51.3719804Z corpus at end: 110 entries
+--
+FuzzParseQuery	UNKNOWN STEP	2026-11-30T06:06:51.7532748Z Cache saved with key: fuzz-FuzzParseQuery-46362906721
