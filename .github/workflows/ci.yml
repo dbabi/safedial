@@ -1,6 +1,6 @@
-# go vet and go test -race on Linux amd64 and arm64, macOS arm64 and Windows amd64, and lint. The test DNS server and
-# upstreams bind 127.0.0.1:18130-18132. Those runs use go.mod's toolchain line. Two more Linux amd64 legs run its go
-# line, the oldest Go that go.mod allows, and the newest stable Go.
+# go vet and go test -race on Linux amd64 and arm64, macOS arm64 and Windows amd64, and lint. Each test server binds
+# the first free port in 127.0.0.1:18130-18139. Those runs use go.mod's toolchain line. Two more Linux amd64 legs run
+# its go line, the oldest Go that go.mod allows, and the newest stable Go.
 name: ci
 on:
   push:

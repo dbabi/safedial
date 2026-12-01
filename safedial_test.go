@@ -27,27 +27,30 @@ import (
 	"github.com/dbabi/safedial/internal/dnstest"
 )
 
-// Test listeners, all on 127.0.0.1: the DNS server, a plain HTTP upstream and a TLS upstream.
-const (
-	dnsAddr   = "127.0.0.1:18130"
-	httpPort  = 18131
-	httpsPort = 18132
-)
-
+// Test listeners, all on 127.0.0.1: the DNS server, a plain HTTP upstream and a TLS upstream. Each takes the first free
+// port in the test range, 18130 to 18139, when env starts it; the upstreams' ports are read from the running servers.
 var (
-	dns       *dnstest.Server
-	upstream  *httptest.Server
-	tlsServer *httptest.Server
-	loopback  = []netip.Prefix{netip.MustParsePrefix("127.0.0.1/32")}
-	noOwn     = func() ([]netip.Prefix, error) { return nil, nil }
+	dns                 *dnstest.Server
+	upstream            *httptest.Server
+	tlsServer           *httptest.Server
+	httpPort, httpsPort int
+	loopback            = []netip.Prefix{netip.MustParsePrefix("127.0.0.1/32")}
+	noOwn               = func() ([]netip.Prefix, error) { return nil, nil }
 )
 
-func listen(t interface{ Fatal(...any) }, port int) net.Listener {
-	l, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+// listen listens for TCP on 127.0.0.1 in the test range, with dnstest.Listen or dnstest.ListenTop.
+func listen(t interface{ Fatal(...any) }, in func() (net.Listener, error)) net.Listener {
+	l, err := in()
 	if err != nil {
 		t.Fatal(err)
 	}
 	return l
+}
+
+// server is httptest.NewUnstartedServer on the first free port in the test range. NewUnstartedServer itself would
+// first listen on a port the kernel picks, outside the range.
+func server(h http.HandlerFunc) *httptest.Server {
+	return &httptest.Server{Listener: listen(fatal{}, dnstest.Listen), Config: &http.Server{Handler: h}}
 }
 
 type fatal struct{}
@@ -62,32 +65,32 @@ var seen struct {
 
 var envOnce sync.Once
 
-// env starts the test servers on first use. Fuzz workers re-run the test binary but never call it, so they don't
-// compete for the fixed ports.
+// env starts the test servers on first use. Fuzz workers re-run the test binary but never call it, so they take no
+// ports: one worker per CPU would use up the range.
 func env(testing.TB) {
 	envOnce.Do(func() {
 		var err error
-		if dns, err = dnstest.Start(dnsAddr); err != nil {
+		if dns, err = dnstest.Start(); err != nil {
 			fatal{}.Fatal(err)
 		}
-		upstream = httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		upstream = server(func(w http.ResponseWriter, r *http.Request) {
 			if to := r.URL.Query().Get("to"); to != "" {
 				http.Redirect(w, r, to, http.StatusFound)
 				return
 			}
 			io.WriteString(w, "upstream "+r.Host)
-		}))
-		upstream.Listener = listen(fatal{}, httpPort)
+		})
 		upstream.Start()
-		tlsServer = httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		tlsServer = server(func(w http.ResponseWriter, r *http.Request) {
 			seen.Lock()
 			seen.sni, seen.host = r.TLS.ServerName, r.Host
 			seen.Unlock()
 			io.WriteString(w, "tls ok")
-		}))
-		tlsServer.Listener = listen(fatal{}, httpsPort)
+		})
 		tlsServer.Config.ErrorLog = log.New(io.Discard, "", 0) // the bad-certificate test fails a handshake on purpose
 		tlsServer.StartTLS()
+		httpPort = upstream.Listener.Addr().(*net.TCPAddr).Port
+		httpsPort = tlsServer.Listener.Addr().(*net.TCPAddr).Port
 	})
 }
 
@@ -590,7 +593,7 @@ func TestOrderAndBudget(t *testing.T) {
 	}
 	c.Close()
 	el := time.Since(start)
-	want := []string{"127.0.0.5:18131", "127.0.0.6:18131", "127.0.0.1:18131"}
+	want := []string{fmt.Sprintf("127.0.0.5:%d", httpPort), fmt.Sprintf("127.0.0.6:%d", httpPort), fmt.Sprintf("127.0.0.1:%d", httpPort)}
 	if !slices.Equal(tried, want) {
 		t.Errorf("tried %v, want %v", tried, want)
 	}
@@ -631,7 +634,10 @@ func TestRefusedPortReportsLastError(t *testing.T) {
 	env(t)
 	d := &Dialer{Resolver: dns.Resolver(), Allow: loopback, OwnAddrs: noOwn}
 	dns.Set("closed.test", netip.MustParseAddr("127.0.0.1"))
-	_, err := d.DialContext(context.Background(), "tcp", "closed.test:18138") // nothing listens there
+	l := listen(t, dnstest.ListenTop) // servers fill the range from the bottom: once this is closed, nothing listens there
+	port := l.Addr().(*net.TCPAddr).Port
+	l.Close() // shortcut: the dial connects if another run's probe holds the port just then, for a few microseconds
+	_, err := d.DialContext(context.Background(), "tcp", fmt.Sprintf("closed.test:%d", port))
 	refused := syscall.ECONNREFUSED
 	if runtime.GOOS == "windows" {
 		refused = 10061 // WSAECONNREFUSED: Go's syscall.ECONNREFUSED there is an invented errno that no connect returns

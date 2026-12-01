@@ -17,7 +17,9 @@ The one exception is `bench-check-ab.txt`, which compares two commits and starts
 | Apple M5 Pro, macOS 26, Go 1.26.11 | `hack/results.sh`, which wrote `results/` |
 
 All tests listen only on 127.0.0.1, ports 18130 to 18139, and never connect off the machine.
-By default they send nothing off it: every DNS query goes to the test DNS server.
+Each test server takes the first free port in that range.
+Two runs at once on one machine then take different ports.
+By default the tests send nothing off the machine: every DNS query goes to the test DNS server.
 With `SAFEDIAL_SYSTEM_RESOLVER=1`, `TestIPv4Spellings` also asks the system resolver.
 That resolver may send DNS queries for the test's host spellings to the machine's DNS servers.
 In CI, only the step `system resolver (glibc)` sets it, on Linux amd64.
@@ -75,6 +77,13 @@ By hand on the test Mac, not by `hack/results.sh`:
 
 The CI rows are from run 46531555145.
 On the test Mac, by hand, `SAFEDIAL_MIN_OWN=99` makes the test fail, and `SAFEDIAL_MIN_OWN=3` lets it pass (output in [#47](https://github.com/dbabi/safedial/pull/47)).
+
+On the test Mac, at `ee4c1e4`, by hand, two `go test -count=1 ./...` runs started together, and both passed (Go 1.26.11).
+While both ran, one run's root package held UDP 18130 and TCP 18130 and 18131.
+The other's held UDP 18131 and TCP 18132 and 18133.
+Three runs started together passed too.
+With another process holding UDP and TCP on all ten ports, the three packages that start servers failed.
+Each said `dnstest: no free udp port in the test range, 127.0.0.1:18130-18139`.
 
 ## Benchmarks
 

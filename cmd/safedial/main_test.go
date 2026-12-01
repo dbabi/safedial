@@ -13,16 +13,17 @@ import (
 )
 
 var (
-	once sync.Once
-	srv  *dnstest.Server
+	once   sync.Once
+	srv    *dnstest.Server
+	srvErr error
 )
 
-// dns starts the test DNS server on first use, on its own port: go test runs packages in parallel.
+// dns starts the test DNS server on first use, on the first free port in the test range: go test runs packages in
+// parallel, and two runs on one machine may overlap.
 func dns(t *testing.T) *dnstest.Server {
 	once.Do(func() {
-		var err error
-		if srv, err = dnstest.Start("127.0.0.1:18133"); err != nil {
-			t.Fatal(err)
+		if srv, srvErr = dnstest.Start(); srvErr != nil {
+			return
 		}
 		srv.Set("public.test", netip.MustParseAddr("8.8.8.8"), netip.MustParseAddr("2001:4860:4860::8888"))
 		srv.Set("mixed.test", netip.MustParseAddr("8.8.8.8"), netip.MustParseAddr("10.1.2.3"))
@@ -31,6 +32,9 @@ func dns(t *testing.T) *dnstest.Server {
 		srv.Set("ipv4only.arpa", netip.MustParseAddr("2a00:1098:2c::c000:aa"))
 		srv.Set("nsp.test", netip.MustParseAddr("2a00:1098:2c::7f00:1"))
 	})
+	if srvErr != nil {
+		t.Fatal(srvErr) // in every test that needs the server, not only the first
+	}
 	return srv
 }
 

@@ -19,7 +19,7 @@ The full flow is in [docs/wiki/Contributing.md](docs/wiki/Contributing.md). In s
 
 ## Safety
 
-- Tests touch only this machine. Listeners bind 127.0.0.1, ports 18130 to 18139.
+- Tests touch only this machine. Listeners bind 127.0.0.1, ports 18130 to 18139. Each test server takes the first free port in that range. Tests read the port from the server and never hard-code one.
 - The one exception is a local opt-in. `SAFEDIAL_SYSTEM_RESOLVER=1` makes `TestIPv4Spellings` ask the system resolver too. That resolver may send DNS queries for the test's host spellings to the machine's DNS servers. Leave it unset. CI sets it in one Linux step, in a network namespace with only loopback, so CI sends nothing off the runner.
 - No real credentials anywhere.
 - A change that makes a check allow more needs a corpus case and the registry entry that justifies it.
