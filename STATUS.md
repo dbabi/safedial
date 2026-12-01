@@ -43,9 +43,7 @@ rerun for the release (#53), as Testing and Gates says (DECISIONS 33).
 Milestones 3 to 8 lead to v1.0.0, in this order. Each milestone's gate is in `docs/design/PLAN.md`. Every piece of
 work has an issue on the board, the GitHub project "safedial".
 
-3. Repository in the agentbox style: the design docs, the README's new order, the claims table and the docs fixes
-   (#56), and:
-   - #57
+3. Repository in the agentbox style: done (#56, #57, #83).
 4. Address lists checked against the registries: the `2001::/23` decision (#39), the standard library's predicates in
    `compare/` (#4), a diff of every `results/compare-*.txt` (#55), and:
    - #58

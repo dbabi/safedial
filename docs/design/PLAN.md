@@ -34,7 +34,7 @@ safedial is a Go library, with a small command, for programs that fetch URLs oth
 
 ## Where we are (2026-12-01)
 
-**Milestones 1 and 2 are done: released as v0.1.0 and v0.2.0 on 2026-11-30. v0.2.1, whose `Transport()` no longer copies `http.DefaultTransport`'s hooks (DECISIONS 21; advisory GHSA-j6p4-cq9p-6rm2, not yet published), is `@latest`. Milestone 3 closes with #56's pull request. Milestones 4 to 8 are open, and none of their gates holds yet. Closed issues stay where they are: #26 in milestone 4; #29 to #35 and #37 in milestone 5 (#35 as not planned); #28 in milestone 7.**
+**Milestones 1 and 2 are done: released as v0.1.0 and v0.2.0 on 2026-11-30. v0.2.1, whose `Transport()` no longer copies `http.DefaultTransport`'s hooks (DECISIONS 21; advisory GHSA-j6p4-cq9p-6rm2, not yet published), is `@latest`. Milestone 3 is done: #56's pull request (#82) merged on 2026-12-01, and its last gate item held the same day (#83). Milestones 4 to 8 are open, and none of their gates holds yet. Closed issues stay where they are: #26 in milestone 4; #29 to #35 and #37 in milestone 5 (#35 as not planned); #28 in milestone 7.**
 
 The library is about 620 lines: `Check`, the `Dialer` (`Resolve`, `DialContext`, `Dial`, `Transport`), `DiscoverNAT64`, `InterfacePrefixes` and typed `Reason` errors. The command has `safedial check` and `safedial version`. Around them are the in-process test DNS server, the 108-case corpus, three fuzz targets, benchmarks, the comparison with `code.dny.dev/ssrf`, CI on four platforms, a nightly fuzz job, a weekly Linux `results` job and the wiki mirror. The three tags are annotated and unsigned, and their GitHub releases have no assets.
 
@@ -87,9 +87,9 @@ So safedial adds about 36 µs to a new connection on amd64 and 17 µs on arm64. 
 | The `main` ruleset requires `test`, `lint` and squash merges | holds (by hand: GitHub's API, read on 2026-12-01) |
 | The wiki mirrors `docs/wiki/`, and `TestWikiSync` runs on every pull request | holds: the `wiki` workflow mirrors it after each merge, and `TestWikiSync` runs in `go test`; it passed on all four platforms (CI run 46534261922) |
 | Dependabot alerts are on, and CodeQL covers actions, go and python | holds (by hand: GitHub's API, read on 2026-12-01) |
-| Labels, a milestone and a Status on every open issue, and `Gate:` at the start of every milestone description | not yet: #4, #27, #36 and #53 each have two `priority/*` labels. Every open issue has one `area/*` and one `type/*` label and a milestone, and every milestone description starts with `Gate:` (by hand: GitHub's REST API, read on 2026-12-01). The Statuses on project 2: not yet checked. |
+| Labels, a milestone and a Status on every open issue, and `Gate:` at the start of every milestone description | holds (by hand, 2026-12-01, through GitHub's API: 0 open issues without a milestone, 0 with other than one `area/*`, one `type/*` and one `priority/*` label, 0 board items without a Status, 0 milestone descriptions without `Gate:`) |
 
-**Next:** once #56's pull request merges and the last gate item above holds, start milestone 4, and ask for reviewers now (Needs you: Ask outside people).
+**Next:** milestone 4, and ask for reviewers now (Needs you: Ask outside people).
 
 ## Milestones (each gate must pass before moving on)
 
