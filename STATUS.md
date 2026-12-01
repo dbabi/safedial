@@ -32,12 +32,15 @@ What works (each backed by a file in `results/`):
   govulncheck on `compare/` too (DECISIONS 31; the CI result is in Testing and Gates).
 - gofmt, go vet, shellcheck and docs-lint clean; coverage 97.6%.
 
-Regenerate everything: `hack/results.sh 60s` (about 6 minutes).
+Regenerate everything: `hack/results.sh 60s` (about 6 minutes). The `results` workflow runs it on Linux amd64 and
+arm64, weekly, by hand and on pull requests that change the script, `hack/bench-median.awk` or the workflow, and
+uploads the files (DECISIONS 32). They go under `results/linux-amd64/` and `results/linux-arm64/` when `results/` is
+rerun for the release (#53), as Testing and Gates says (DECISIONS 33).
 
 ## Next
 
 1. Corpus runners for more SSRF libraries, each `results/` file under the compare step's drift check (#4).
-2. Milestone 6: Linux evidence (#31, #34).
+2. Milestone 6: Linux evidence (#34, #53).
 3. Optional `CachedInterfacePrefixes(ttl)` if a caller needs fewer allocations per dial (#35).
 4. An independent review of the address lists (#27).
 

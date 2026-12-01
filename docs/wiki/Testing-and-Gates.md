@@ -13,6 +13,7 @@ The one exception is `bench-check-ab.txt`, which compares two commits and starts
 | CI, the same runs, Linux only | `TestRealInterfaces` with a dummy interface that holds `81.2.69.10/24` and `2a01:4f8:c010:1234::5/64`, and `SAFEDIAL_MIN_OWN=2`, so the test fails unless it finds 2 addresses that pass the static checks |
 | CI, the same runs, Linux amd64 only | `TestIPv4Spellings` again, through glibc's resolver, in a network namespace with only loopback: `SAFEDIAL_SYSTEM_RESOLVER=1` and `GODEBUG=netdns=cgo` |
 | CI, nightly | each fuzz target for 1 hour, with its corpus kept between nights in the Actions cache, and a copy committed in the package's `testdata/fuzz/<target>/` |
+| CI, weekly, by hand, and on pull requests that change the script, `hack/bench-median.awk` or the workflow | `hack/results.sh` on Linux amd64 and arm64; each leg uploads its logs |
 | Apple M5 Pro, macOS 26, Go 1.26.11 | `hack/results.sh`, which wrote `results/` |
 
 All tests listen only on 127.0.0.1, ports 18130 to 18139, and never connect off the machine.
@@ -139,3 +140,26 @@ hack/results.sh 60s
 ```
 
 It takes about 6 minutes. The connection benchmarks are capped at 2000 iterations and close with a reset, so they leave no TIME_WAIT sockets.
+
+A second argument names another directory, such as `hack/results.sh 60s results/linux-amd64`.
+The `results` workflow runs the script on Linux amd64 and arm64: every week, when started by hand, and on pull requests that change the script, `hack/bench-median.awk` or the workflow.
+Each leg uploads its files as an artifact, `results-linux-amd64` or `results-linux-arm64`.
+A leg that fails also uploads every `testdata/fuzz/` directory, as `crasher-linux-amd64` or `crasher-linux-arm64`.
+A fuzz target writes an input that crashes it there.
+
+To keep a Linux run, run the workflow at the commit of the Mac run, and commit each leg's files under `results/linux-amd64/` or `results/linux-arm64/`.
+The workflow runs at the head of a branch or tag, not at a commit, so first push the Mac run's commit as a branch.
+Then, with the GitHub CLI and write access to the repository, from the repository root:
+
+```sh
+gh workflow run results.yml --ref <branch>
+gh run list --workflow results.yml --event workflow_dispatch --branch <branch> --limit 1 --json databaseId,headSha
+gh run watch <run-id> --exit-status
+rm -rf results/linux-amd64 results/linux-arm64
+gh run download <run-id> -n results-linux-amd64 -D results/linux-amd64
+gh run download <run-id> -n results-linux-arm64 -D results/linux-arm64
+```
+
+The run ID is the `databaseId` that `gh run list` prints. Check that its `headSha` is the Mac run's commit.
+`gh workflow run` returns at once, and `gh run watch` waits for the run to end.
+`gh run download` does not overwrite files, so the `rm -rf` line removes the old ones first.

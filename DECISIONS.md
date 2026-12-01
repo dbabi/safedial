@@ -246,3 +246,34 @@ Each entry: what was decided, and why. Newest last.
     `tools/go.mod`, as the root steps do (DECISIONS 28). `-modfile` applies only to that build: each tool loads
     `compare/`'s packages with `compare/go.mod`. #4's runners add a `diff` line to the step for each `results/` file
     they write.
+
+32. **`hack/results.sh` writes to the directory it is given, and a weekly workflow runs it on Linux** (#31). Every
+    file in `results/` came from one Mac, and the Linux evidence was a CI log, which GitHub keeps for 90 days at most.
+    The script's second argument names the directory, `results/` by default; a relative one is taken from the caller's
+    directory. The `results` workflow runs the script on `ubuntu-26.04` and `ubuntu-26.04-arm` every week and when
+    started by hand, and each leg uploads its directory. It commits nothing: like every workflow here but `wiki`, it
+    can only read the repository. Artifacts expire like logs, so a run worth keeping comes in through a pull request,
+    under `results/linux-amd64/` and `results/linux-arm64/`. A Linux run then never overwrites the Mac files, and line
+    2 of each file names the machine. It is not a `ci` job: it fuzzes for 3 minutes, and what it makes is files to
+    keep, not a check for each pull request. Only a pull request that changes the script, its awk file or the
+    workflow runs it, so a change is tried on Linux before it merges. Without that, nothing could start a new
+    workflow before it merged: GitHub looks a workflow's file name up on `main`, and a workflow has no ID until it
+    has run. The script now writes `bench-summary.txt` too, with `hack/bench-median.awk`: the median of each column
+    over each benchmark's runs. awk is on macOS and Ubuntu, and benchstat, which does the same, would be a tool
+    fetched at run time. No script wrote the old file: its first line named no command, and its B/op and allocs/op
+    columns were each benchmark's first run, not the median. The script's lint step failed only when gofmt or
+    docs-lint did. `set -e` ignores a failure before `&&`, so a `go vet` or shellcheck failure let the step pass. Each
+    check now returns on its own failure.
+
+33. **A Linux run kept as evidence starts on a branch at the Mac run's commit** (#31). `gh workflow run` takes a branch
+    or tag, not a commit, and without `--ref` it runs the head of `main`. The files' headers name the machine but not
+    the commit. So the Regenerate steps in Testing and Gates push the Mac run's commit as a branch, start the workflow
+    there, and check the run's `headSha` before they download. `--event workflow_dispatch` leaves out a pull
+    request's run of the same branch: its `headSha` is the branch head, but it tests the merge with `main`.
+    `gh run download` refuses to overwrite a file, so the steps empty both directories first. The rerun itself is #53.
+
+34. **A failed `results` leg uploads every `testdata/fuzz/` directory as its own artifact** (#31). A fuzz crash writes
+    its input there, outside the results directory, and the runner's checkout is gone when the job ends. `fuzz.yml`
+    fuzzes on amd64 only, so this workflow is the only one that fuzzes on arm64. The step is the one in `fuzz.yml`.
+    Its artifact, `crasher-linux-<arch>`, is separate, so `results-linux-<arch>` stays flat for `gh run download -D`.
+    It also holds any seeds committed under `testdata/fuzz/`; the crasher is the file that `fuzz.txt` names.
