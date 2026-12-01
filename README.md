@@ -229,7 +229,7 @@ Milestones in order. Each milestone's gate must pass before the next one starts.
 
 1. **Checks and pinned dialing — done.** Released as v0.1.0.
 2. **Command-line tool — done.** Released as v0.2.0.
-3. **Repository in the agentbox style — in progress.** The design docs, the docs standard, the wiki and the issue tracking, laid out as in [agentbox](https://github.com/dbabi/agentbox), where safedial's checks come from.
+3. **Repository in the agentbox style — done.** The design docs, the docs standard, the wiki and the issue tracking, laid out as in [agentbox](https://github.com/dbabi/agentbox), where safedial's checks come from.
 4. **Address lists checked against the registries — next.** Tests check every range against the IANA special-purpose registries, and each range cites its source.
 5. **Hardening and evidence on every platform — planned.** An attack list through the Transport, tests with no route off the machine, more platforms, and this Quickstart timed on clean machines.
 6. **API frozen for v1 — planned.** The compatibility promise, the error and command contracts, a changelog, and v0.3.0, the v1 candidate.
